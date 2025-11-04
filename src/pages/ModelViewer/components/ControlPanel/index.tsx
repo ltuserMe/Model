@@ -30,10 +30,16 @@ export default function ControlPanel({ collapsed }: { collapsed?: boolean }) {
 
   const handleChange = (changedValues: FormInitialValues, value: string) => {
     console.log('value', value)
-    setFormInitialValues({
-      ...changedValues,
-      password: 'aaaaaassss',
-    })
+    return {
+      type: 'update',
+      data: {
+        password: 'aaaaaa',
+      },
+    }
+    // setFormInitialValues({
+    //   ...changedValues,
+    //   password: 'aaaaaassss',
+    // })
     // 在这里根据值做其他操作
   }
 
@@ -52,10 +58,10 @@ export default function ControlPanel({ collapsed }: { collapsed?: boolean }) {
   ) => {
     console.log('变化的字段:', changedValues)
     console.log('所有字段值:', allValues)
-    
+
     // 根据变化的字段做相应操作
     if (changedValues.username !== undefined) {
-      handleChange(allValues, changedValues.username as string)
+      return handleChange(allValues, changedValues.username as string)
       // 可以在这里做其他操作，比如：
       // - 更新其他字段
       // - 调用 API

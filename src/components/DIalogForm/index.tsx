@@ -8,7 +8,7 @@ export interface FormItemConfig {
   placeholder?: string
   componentType?: 'input' | 'password' | 'email' | 'textarea'
   rules?: Rule[]
-  componentProps?: Record<string, unknown> // 组件特定的 props
+  componentProps?: Record<string, unknown>
 }
 
 export interface DialogFormProps<T extends Record<string, unknown> = Record<string, unknown>> {
@@ -16,7 +16,7 @@ export interface DialogFormProps<T extends Record<string, unknown> = Record<stri
   open?: boolean
   title?: string
   loading?: boolean
-  initialValues?: T 
+  initialValues?: T
   onCancel?: () => void
   onOk?: (values: T) => void
   onValuesChange?: (changedValues: Partial<T>, allValues: T) => void
@@ -64,6 +64,13 @@ export default function DialogForm<T extends Record<string, unknown> = Record<st
     onCancel?.()
   }
 
+  const handleChanges = (changedValues: Partial<T>, allValues: T) => {
+    const data = onValuesChange?.(changedValues, allValues)
+    console.log('🚀 ~ handleChanges ~ data:', data)
+    if (data && data.type === 'update') {
+      form.setFieldsValue({ ...allValues, ...data.data })
+    }
+  }
   useEffect(() => {
     if (open) {
       if (initialValues) {
@@ -72,7 +79,6 @@ export default function DialogForm<T extends Record<string, unknown> = Record<st
         form.resetFields()
       }
     } else {
-
       form.resetFields()
     }
   }, [open, initialValues, form])
@@ -89,7 +95,7 @@ export default function DialogForm<T extends Record<string, unknown> = Record<st
         form={form}
         layout="vertical"
         initialValues={initialValues}
-        onValuesChange={onValuesChange}
+        onValuesChange={handleChanges}
       >
         {formItems.map(item => {
           const componentType = item.componentType || 'input'
