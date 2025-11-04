@@ -11,7 +11,10 @@ contextBridge.exposeInMainWorld('ipcRenderer', {
     return ipcRenderer.off(channel, ...omit)
   },
   send(...args: Parameters<typeof ipcRenderer.send>) {
+    console.log("🚀 ~ ipcRenderer.send ~ args:", args)
     const [channel, ...omit] = args
+    console.log("🚀 ~ ipcRenderer.send ~ channel:", channel)
+    console.log("🚀 ~ ipcRenderer.send ~ omit:", omit)
     return ipcRenderer.send(channel, ...omit)
   },
   invoke(...args: Parameters<typeof ipcRenderer.invoke>) {

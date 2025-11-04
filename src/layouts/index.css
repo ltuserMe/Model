@@ -3,10 +3,10 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-}
 
-.main-content {
-  width: 100%;
-  flex: 1;
+  .main-content {
+    width: 100%;
+    flex: 1;
+  }
 }
 

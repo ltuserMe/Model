@@ -1,15 +1,21 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import Layout from '@/layouts'
-import Home from '@/pages/Home'
+// import Home from '@/pages/Home'
+import ModelViewer from '@/pages/ModelViewer'
 
 const router = createBrowserRouter([
   {
     path: '/',
     element: <Layout />,
     children: [
+      // {
+      //   index: true,
+      //   element: <Home />,
+      // },
       {
         index: true,
-        element: <Home />,
+        // path: '/model-viewer',
+        element: <ModelViewer />,
       },
     ],
   },
@@ -20,4 +26,3 @@ function Router() {
 }
 
 export default Router
-

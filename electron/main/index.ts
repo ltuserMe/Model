@@ -1,9 +1,10 @@
-import { app, BrowserWindow, shell, ipcMain, Menu, dialog } from 'electron'
+import { app, BrowserWindow, shell, ipcMain, Menu, dialog  } from 'electron'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import os from 'node:os'//获取操作系统信息
+import os from 'node:os' //获取操作系统信息
 import { update } from './update'
+import fs from 'node:fs'
 
 const _require = createRequire(import.meta.url)
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -42,6 +43,27 @@ if (!app.requestSingleInstanceLock()) {
 let win: BrowserWindow | null = null
 const preload = path.join(__dirname, '../preload/index.mjs')
 const indexHtml = path.join(RENDERER_DIST, 'index.html')
+const fsPromises = fs.promises
+// 打开模型文件对话框
+async function openModelFileDialog(): Promise<{ path: string; buffer: Buffer } | null> {
+  if (!win) return null
+
+  const result = await dialog.showOpenDialog(win, {
+    title: '选择模型文件',
+    properties: ['openFile'],
+    filters: [{ name: '模型文件', extensions: ['gltf', 'glb'] }],
+  })
+
+  if (result.canceled || result.filePaths.length === 0) {
+    return null
+  }
+
+  const filePath = result.filePaths[0]
+  const buffer = await fsPromises.readFile(filePath)
+  
+  // 返回文件路径和内容
+  return { path: filePath, buffer }
+}
 
 async function createWindow() {
   win = new BrowserWindow({
@@ -58,7 +80,8 @@ async function createWindow() {
     },
   })
 
-  if (VITE_DEV_SERVER_URL) { // #298
+  if (VITE_DEV_SERVER_URL) {
+    // #298
     win.loadURL(VITE_DEV_SERVER_URL)
     // Open devTool if the app is not packaged
     win.webContents.openDevTools()
@@ -103,7 +126,24 @@ function createMenu() {
             } else {
               newWindow.loadFile(path.join(RENDERER_DIST, 'index.html'))
             }
-          }
+          },
+        },
+        {
+          label: '打开模型',
+          accelerator: 'CmdOrCtrl+O',
+          click: async () => {
+            const fileData = await openModelFileDialog()
+            if (fileData && win) {
+              const arrayBuffer = fileData.buffer.buffer.slice(
+                fileData.buffer.byteOffset,
+                fileData.buffer.byteOffset + fileData.buffer.byteLength
+              )
+              win.webContents.send('model-file-selected', {
+                path: fileData.path,
+                buffer: new Uint8Array(arrayBuffer),
+              })
+            }
+          },
         },
         { type: 'separator' },
         {
@@ -111,9 +151,9 @@ function createMenu() {
           accelerator: process.platform === 'darwin' ? 'Cmd+Q' : 'Ctrl+Q',
           click: () => {
             app.quit()
-          }
-        }
-      ]
+          },
+        },
+      ],
     },
     {
       label: '编辑',
@@ -123,29 +163,65 @@ function createMenu() {
         { type: 'separator' },
         { label: '剪切', accelerator: 'CmdOrCtrl+X', role: 'cut' },
         { label: '复制', accelerator: 'CmdOrCtrl+C', role: 'copy' },
-        { label: '粘贴', accelerator: 'CmdOrCtrl+V', role: 'paste' }
-      ]
+        { label: '粘贴', accelerator: 'CmdOrCtrl+V', role: 'paste' },
+      ],
     },
     {
       label: '查看',
       submenu: [
         { label: '重新加载', accelerator: 'CmdOrCtrl+R', role: 'reload' },
         { label: '强制重新加载', accelerator: 'CmdOrCtrl+Shift+R', role: 'forceReload' },
-        { label: '切换开发者工具', accelerator: process.platform === 'darwin' ? 'Alt+Cmd+I' : 'Ctrl+Shift+I', role: 'toggleDevTools' },
+        {
+          label: '切换开发者工具',
+          accelerator: process.platform === 'darwin' ? 'Alt+Cmd+I' : 'Ctrl+Shift+I',
+          role: 'toggleDevTools',
+        },
+        { type: 'separator' },
+        {
+          label: '切换主题',
+          accelerator: 'CmdOrCtrl+T',
+          click: () => {
+            // 通知渲染进程切换主题
+            win?.webContents.send('theme-toggle')
+          },
+        },
+        { type: 'separator' },
+        {
+          label: '暗色主题',
+          type: 'radio',
+          checked: currentTheme === 'dark',
+          id: 'theme-dark',
+          click: () => {
+            currentTheme = 'dark'
+            updateMenuTheme('dark')
+            win?.webContents.send('theme-changed', 'dark')
+          },
+        },
+        {
+          label: '亮色主题',
+          type: 'radio',
+          checked: currentTheme === 'light',
+          id: 'theme-light',
+          click: () => {
+            currentTheme = 'light'
+            updateMenuTheme('light')
+            win?.webContents.send('theme-changed', 'light')
+          },
+        },
         // { type: 'separator' },
         // { label: '实际大小', accelerator: 'CmdOrCtrl+0', role: 'resetZoom' },
         // { label: '放大', accelerator: 'CmdOrCtrl+Plus', role: 'zoomIn' },
         // { label: '缩小', accelerator: 'CmdOrCtrl+-', role: 'zoomOut' },
         // { type: 'separator' },
         // { label: '全屏', accelerator: 'F11', role: 'togglefullscreen' }
-      ]
+      ],
     },
     {
       label: '窗口',
       submenu: [
         { label: '最小化', accelerator: 'CmdOrCtrl+M', role: 'minimize' },
-        { label: '关闭', accelerator: 'CmdOrCtrl+W', role: 'close' }
-      ]
+        { label: '关闭', accelerator: 'CmdOrCtrl+W', role: 'close' },
+      ],
     },
     {
       label: '帮助',
@@ -158,12 +234,12 @@ function createMenu() {
               type: 'info',
               title: '关于',
               message: 'Electron + Vite + React',
-              detail: '这是一个基于 Electron、Vite 和 React 的桌面应用程序。'
+              detail: '这是一个基于 Electron、Vite 和 React 的桌面应用程序。',
             })
-          }
-        }
-      ]
-    }
+          },
+        },
+      ],
+    },
   ]
 
   const menu = Menu.buildFromTemplate(template)
@@ -213,3 +289,42 @@ ipcMain.handle('open-win', (_, arg) => {
     childWindow.loadFile(indexHtml, { hash: arg })
   }
 })
+
+ipcMain.handle('open-model-file', async () => {
+  console.log('🚀 ~ open-model-file: ~ openModelFileDialog:')
+  return await openModelFileDialog()
+})
+
+// 当前主题状态
+let currentTheme: 'light' | 'dark' = 'dark'
+
+// 主题相关 IPC 处理
+ipcMain.on('theme-init', (_, theme: 'light' | 'dark') => {
+  // 渲染进程初始化时发送当前主题，更新菜单状态
+  currentTheme = theme
+  updateMenuTheme(theme)
+})
+
+ipcMain.on('theme-changed', (_, theme: 'light' | 'dark') => {
+  // 渲染进程主题更改时，更新菜单状态
+  currentTheme = theme
+  updateMenuTheme(theme)
+})
+
+// 更新菜单中主题选项的状态
+function updateMenuTheme(theme: 'light' | 'dark') {
+  const menu = Menu.getApplicationMenu()
+  if (!menu) return
+
+  const viewMenu = menu.items.find(item => item.label === '查看')
+  if (!viewMenu || !viewMenu.submenu) return
+
+  const submenu = viewMenu.submenu as Electron.Menu
+
+  // 通过 ID 查找菜单项更可靠
+  const darkItem = submenu.getMenuItemById('theme-dark')
+  const lightItem = submenu.getMenuItemById('theme-light')
+
+  if (darkItem) darkItem.checked = theme === 'dark'
+  if (lightItem) lightItem.checked = theme === 'light'
+}
