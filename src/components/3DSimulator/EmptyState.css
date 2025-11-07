@@ -1,0 +1,112 @@
+.empty-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.empty-state-icon {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  color: var(--color-primary);
+  filter: drop-shadow(0 0 15px rgba(37, 140, 244, 0.7));
+}
+
+/* Ping 动画效果 */
+.empty-state-icon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(37, 140, 244, 0.2);
+  border-radius: 50%;
+  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  opacity: 0.3;
+}
+
+.empty-state-icon::after {
+  content: '';
+  position: absolute;
+  top: 16.67%;
+  left: 16.67%;
+  width: 66.67%;
+  height: 66.67%;
+  background: rgba(37, 140, 244, 0.2);
+  border-radius: 50%;
+  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation-delay: 0.15s;
+  opacity: 0.5;
+}
+
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.empty-state-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-dark);
+  margin: 0;
+  line-height: 1.2;
+}
+
+[data-theme='dark'] .empty-state-title {
+  color: var(--color-text-white);
+}
+
+.empty-state-description {
+  font-size: 14px;
+  color: var(--color-text-gray);
+  margin: 0;
+  max-width: 384px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+[data-theme='dark'] .empty-state-description {
+  color: var(--color-text-white-60);
+}
+
+.empty-state-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 84px;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--color-primary);
+  border: none;
+  border-radius: 8px;
+  color: var(--color-text-white);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-theme);
+  box-shadow: 0 10px 15px -3px rgba(37, 140, 244, 0.3), 0 4px 6px -2px rgba(37, 140, 244, 0.2);
+}
+
+.empty-state-button:hover {
+  background: var(--color-primary-hover);
+}
+
+.empty-state-button:active {
+  transform: scale(0.98);
+}
+

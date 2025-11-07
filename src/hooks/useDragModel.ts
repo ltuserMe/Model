@@ -5,6 +5,8 @@ import { Vector3, Plane, type Object3D } from 'three'
 interface UseDragModelOptions {
   /** 模型引用 */
   modelRef: React.RefObject<Object3D>
+  /** 是否启用拖拽 */
+  enabled?: boolean
   /** 拖拽开始 */
   onDragStart?: () => void
   /** 拖拽结束 */
@@ -15,7 +17,7 @@ interface UseDragModelOptions {
  * 模型拖拽 
  * 
  */
-export function useDragModel({ modelRef, onDragStart, onDragEnd }: UseDragModelOptions) {
+export function useDragModel({ modelRef, enabled = true, onDragStart, onDragEnd }: UseDragModelOptions) {
   const { raycaster, camera, gl } = useThree()
   const [isDragging, setIsDragging] = useState(false)
   const dragPlaneRef = useRef<Plane | null>(null)
@@ -68,11 +70,14 @@ export function useDragModel({ modelRef, onDragStart, onDragEnd }: UseDragModelO
   }, [isDragging, camera, raycaster, gl, modelRef])
 
   const handlePointerDown = (event: React.PointerEvent & { point?: Vector3 }) => {
+    // 如果未启用拖拽，直接返回，不阻止默认行为
+    if (!enabled) {
+      return
+    }
 
     event.stopPropagation()
     event.preventDefault?.()
     
-   
     onDragStart?.()
 
     if (!modelRef.current) return
@@ -96,8 +101,14 @@ export function useDragModel({ modelRef, onDragStart, onDragEnd }: UseDragModelO
     isDragging,
     dragProps: {
       onPointerDown: handlePointerDown,
-      onPointerOver: () => !isDragging && (document.body.style.cursor = 'grab'),
-      onPointerOut: () => !isDragging && (document.body.style.cursor = 'default'),
+      onPointerOver: () => {
+        if (!enabled || isDragging) return
+        document.body.style.cursor = 'grab'
+      },
+      onPointerOut: () => {
+        if (!enabled || isDragging) return
+        document.body.style.cursor = 'default'
+      },
     },
   }
 }

@@ -4,6 +4,7 @@ import { type Object3D, Material, BufferGeometry } from 'three'
 import { useModelAutoCenter } from '@/hooks/useModelAutoCenter'
 import { useDragModel } from '@/hooks/useDragModel'
 import { useInteraction } from './Scene'
+import { useViewModeStore, useToolStore } from '@/stores'
 
 interface ModelProps {
   /** 模型文件路径（Blob URL 或文件路径） */
@@ -24,6 +25,9 @@ interface ModelProps {
 export function Model({ modelPath, index }: ModelProps) {
   console.log('🚀 ~ Model 组件渲染，modelPath:', modelPath, 'index:', index)
   
+  // 获取视图模式
+  const viewMode = useViewModeStore((state) => state.viewMode)
+  
   // 每个模型都有自己的 useGLTF 实例
   // useGLTF 会根据 URL 缓存，每个不同的 modelPath（Blob URL）都是独立实例
   const gltf = useGLTF(modelPath)
@@ -38,6 +42,26 @@ export function Model({ modelPath, index }: ModelProps) {
     console.log('🚀 ~ 克隆后的场景:', cloned, 'uuid:', cloned?.uuid)
     return cloned
   }, [gltf.scene])
+
+  // 根据视图模式设置材质的 wireframe 属性
+  useEffect(() => {
+    if (!clonedScene) return
+
+    const isWireframe = viewMode === 'wireframe'
+    
+    clonedScene.traverse((child: Object3D) => {
+      if ('material' in child && child.material) {
+        const materials = Array.isArray(child.material) ? child.material : [child.material]
+        
+        materials.forEach((mat: Material) => {
+          if (mat && 'wireframe' in mat) {
+            mat.wireframe = isWireframe
+            mat.needsUpdate = true
+          }
+        })
+      }
+    })
+  }, [clonedScene, viewMode])
   
   // 计算初始位置偏移，避免模型重叠
   // 每个模型在 X 轴上偏移 index * 3 个单位
@@ -53,9 +77,13 @@ export function Model({ modelPath, index }: ModelProps) {
 
   // 交互状态管理
   const { setIsDragging, controlsRef } = useInteraction()
+  
+  // 获取当前工具状态，只有平移模式才允许拖拽
+  const isPanMode = useToolStore((state) => state.isPanMode())
 
   const { dragProps } = useDragModel({
     modelRef: meshRef,
+    enabled: isPanMode,
     onDragStart: () => {
       // 立即禁用 OrbitControls（同步操作）
       if (controlsRef.current) {
@@ -107,8 +135,10 @@ export function Model({ modelPath, index }: ModelProps) {
   if (!clonedScene) return null
 
   return (
-    <mesh ref={meshRef as React.Ref<Object3D>} {...dragProps}>
+    // @ts-expect-error - R3F 的 primitive 组件类型定义可能不完整
+    <group ref={meshRef} {...(dragProps as any)}>
+      {/* @ts-expect-error - primitive 是 R3F 的标准组件，但类型定义可能不完整 */}
       <primitive object={clonedScene} />
-    </mesh>
+    </group>
   )
 }

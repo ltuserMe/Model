@@ -1,0 +1,84 @@
+.model-viewer-toolbar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 56px;
+  height: 100%;
+  padding: 8px;
+  background: var(--color-bg-dark-tertiary);
+  border-right: 1px solid var(--color-border-white-10);
+  z-index: 100;
+}
+
+[data-theme='light'] .model-viewer-toolbar {
+  background: var(--color-bg-light);
+  border-right-color: var(--color-border-light);
+}
+
+.toolbar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.toolbar-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--color-border-white-10);
+}
+
+[data-theme='light'] .toolbar-divider {
+  background: var(--color-border-light);
+}
+
+.toolbar-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--color-text-white-40);
+  cursor: pointer;
+  transition: all var(--transition-theme);
+  font-size: 24px;
+  padding: 12px;
+}
+
+.toolbar-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-text-white);
+}
+
+[data-theme='light'] .toolbar-btn {
+  color: var(--color-text-gray);
+}
+
+[data-theme='light'] .toolbar-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--color-text-dark);
+}
+
+.toolbar-btn.active {
+  background: var(--color-primary-20);
+  color: var(--color-primary);
+}
+
+.toolbar-btn:active {
+  transform: scale(0.95);
+}
+
+.toolbar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+

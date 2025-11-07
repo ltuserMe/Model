@@ -1,54 +1,36 @@
 import React, { useState } from 'react'
-import { Layout, Button } from 'antd'
-import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
+import { Layout } from 'antd'
+import Header from './components/Header'
+import Toolbar from './components/Toolbar'
 import ControlPanel from './components/ControlPanel'
-import { useThemeStore } from '@/stores'
 import './index.css'
 import ThreeDSimulator from '@/components/3DSimulator'
+import AnimatedBackground from '@/components/AnimatedBackground'
 
-const { Content, Sider } = Layout
+const { Content } = Layout
 
-const ModelViewer: React.FC = () => {
-  const [collapsed, setCollapsed] = useState(true)
-  const theme = useThemeStore(state => state.theme)
-
-  const toggleCollapsed = () => {
-    setCollapsed(!collapsed)
-  }
+const ModelViewer = () => {
+  const [showControlPanel, setShowControlPanel] = useState(false)
 
   return (
     <Layout
       style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
     >
+      {/* 顶部栏 */}
+      <Header />
+
       <Layout
         style={{ flex: 1, display: 'flex', flexDirection: 'row', minHeight: 0, overflow: 'hidden' }}
       >
-        <Sider
-          collapsible={false}
-          collapsed={collapsed}
-          theme={theme === 'dark' ? 'dark' : 'light'}
-          width={300}
-          style={{
-            overflow: 'auto',
-          }}
-        >
-          <div style={{ padding: '16px', paddingBottom: collapsed ? '16px' : '0' }}>
-            <Button
-              type="primary"
-              onClick={toggleCollapsed}
-              style={{
-                width: '50px',
-                marginBottom: collapsed ? 0 : 16,
-              }}
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            >
-              {!collapsed}
-            </Button>
-          </div>
-          {!collapsed && <ControlPanel collapsed={collapsed} />}
-        </Sider>
+        {/* 左侧工具栏 */}
+        <Toolbar onSettingsClick={() => setShowControlPanel(!showControlPanel)} />
 
-        {/* 主视图区 - 70% */}
+        {/* 控制面板 - 点击设置按钮后显示 */}
+        {showControlPanel && (
+          <ControlPanel onClose={() => setShowControlPanel(false)} />
+        )}
+
+        {/* 主视图区 */}
         <Content
           style={{
             flex: 1,
@@ -60,6 +42,8 @@ const ModelViewer: React.FC = () => {
           }}
         >
           <div className="viewer-area">
+            {/* 动画背景（网格 + 光晕 + 粒子） */}
+            <AnimatedBackground particleCount={80} speed={0.5} />
             <div className="canvas-container">
               <div className="canvas-placeholder">
                 <ThreeDSimulator />

@@ -49,10 +49,8 @@ export default function DialogForm<T extends Record<string, unknown> = Record<st
   const handleOk = async () => {
     try {
       const values = await form.validateFields()
-      onOk?.(values)
-      onCancel?.() // 验证通过后关闭弹窗
+      await onOk?.(values)
     } catch (error: unknown) {
-      // 验证失败时显示错误信息
       const formError = error as { errorFields?: Array<{ errors?: string[] }> }
       if (formError?.errorFields?.[0]?.errors?.[0]) {
         message.error(formError.errorFields[0].errors[0])
@@ -64,24 +62,19 @@ export default function DialogForm<T extends Record<string, unknown> = Record<st
     onCancel?.()
   }
 
-  const handleChanges = (changedValues: Partial<T>, allValues: T) => {
-    const data = onValuesChange?.(changedValues, allValues)
-    console.log('🚀 ~ handleChanges ~ data:', data)
-    if (data && data.type === 'update') {
-      form.setFieldsValue({ ...allValues, ...data.data })
-    }
-  }
+  // 🟢 符合文章观点：useEffect 用于同步外部世界（Ant Design Form）
+  // 这是合理的，因为我们在同步第三方库的状态，不是 React 内部状态
+  // 但优化：只在 open 为 true 时执行，避免不必要的同步
   useEffect(() => {
-    if (open) {
-      if (initialValues) {
-        form.setFieldsValue(initialValues)
-      } else {
-        form.resetFields()
-      }
+    if (!open) return // 弹窗关闭时不需要同步
+    
+    if (initialValues) {
+      form.setFieldsValue(initialValues)
     } else {
       form.resetFields()
     }
   }, [open, initialValues, form])
+
   return (
     <Modal
       title={title}
@@ -91,11 +84,10 @@ export default function DialogForm<T extends Record<string, unknown> = Record<st
       afterClose={handleAfterClose}
       confirmLoading={loading}
     >
-      <Form
-        form={form}
-        layout="vertical"
-        initialValues={initialValues}
-        onValuesChange={handleChanges}
+      <Form 
+        form={form} 
+        layout="vertical" 
+        onValuesChange={onValuesChange}
       >
         {formItems.map(item => {
           const componentType = item.componentType || 'input'

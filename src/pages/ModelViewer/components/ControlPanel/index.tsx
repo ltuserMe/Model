@@ -1,184 +1,258 @@
-import { Slider, Button, Collapse } from 'antd'
-import { ReloadOutlined } from '@ant-design/icons'
-import { useLightStore } from '@/stores'
-import DialogForm, { FormItemConfig } from '@/components/DIalogForm'
+import React, { useState } from 'react'
+import { SettingOutlined, SunOutlined, DownOutlined } from '@ant-design/icons'
+import { useLightStore, useThemeStore } from '@/stores'
+import ThemeSwitch from '@/components/ThemeSwitch'
 import './index.css'
-import { useState } from 'react'
 
-const { Panel } = Collapse
+interface ControlPanelProps {
+  onClose?: () => void
+}
 
-export default function ControlPanel({ collapsed }: { collapsed?: boolean }) {
-  const lightConfig = useLightStore(state => state.lightConfig)
-  const setAmbientIntensity = useLightStore(state => state.setAmbientIntensity)
-  const setDirectionalIntensity = useLightStore(state => state.setDirectionalIntensity)
-  const setDirectionalPositionX = useLightStore(state => state.setDirectionalPositionX)
-  const setDirectionalPositionY = useLightStore(state => state.setDirectionalPositionY)
-  const setDirectionalPositionZ = useLightStore(state => state.setDirectionalPositionZ)
-  const resetLight = useLightStore(state => state.resetLight)
-  const [open, setOpen] = useState(false)
+export default function ControlPanel({ onClose }: ControlPanelProps) {
+  const lightConfig = useLightStore((state) => state.lightConfig)
+  const setAmbientIntensity = useLightStore((state) => state.setAmbientIntensity)
+  const setDirectionalIntensity = useLightStore((state) => state.setDirectionalIntensity)
+  const setDirectionalPositionX = useLightStore((state) => state.setDirectionalPositionX)
+  const setDirectionalPositionY = useLightStore((state) => state.setDirectionalPositionY)
+  const setDirectionalPositionZ = useLightStore((state) => state.setDirectionalPositionZ)
+  
+  const theme = useThemeStore((state) => state.theme)
+  const toggleTheme = useThemeStore((state) => state.toggleTheme)
+  const isLightMode = theme === 'light'
 
-  interface FormInitialValues extends Record<string, unknown> {
-    username: string
-    email: string
-    password: string
-  }
-  const [formInitialValues, setFormInitialValues] = useState<FormInitialValues>({
-    username: '默认用户名',
-    email: 'example@email.com',
-    password: '',
-  })
-
-  const handleChange = (changedValues: FormInitialValues, value: string) => {
-    console.log('value', value)
-    return {
-      type: 'update',
-      data: {
-        password: 'aaaaaa',
-      },
-    }
-    // setFormInitialValues({
-    //   ...changedValues,
-    //   password: 'aaaaaassss',
-    // })
-    // 在这里根据值做其他操作
+  // 环境光强度转换为百分比 (0-1 -> 0-100)
+  const ambientIntensityPercent = Math.round(lightConfig.ambientIntensity * 100)
+  const handleAmbientIntensityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(e.target.value, 10)
+    setAmbientIntensity(value / 100)
   }
 
-  const handleOpen = () => {
-    setOpen(true)
+  // 平行光强度转换为百分比 (0-2 -> 0-200)
+  const directionalIntensityPercent = Math.round(lightConfig.directionalIntensity * 100)
+  const handleDirectionalIntensityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(e.target.value, 10)
+    setDirectionalIntensity(value / 100)
   }
 
-  const handleClose = () => {
-    setOpen(false)
+  // 平行光位置
+  const [dirPosX, dirPosY, dirPosZ] = lightConfig.directionalPosition
+  const handleDirectionalPositionXChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseFloat(e.target.value)
+    setDirectionalPositionX(value)
+  }
+  const handleDirectionalPositionYChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseFloat(e.target.value)
+    setDirectionalPositionY(value)
+  }
+  const handleDirectionalPositionZChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseFloat(e.target.value)
+    setDirectionalPositionZ(value)
   }
 
-  // 监听表单值变化
-  const handleValuesChange = (
-    changedValues: Partial<FormInitialValues>,
-    allValues: FormInitialValues
-  ) => {
-    console.log('变化的字段:', changedValues)
-    console.log('所有字段值:', allValues)
-
-    // 根据变化的字段做相应操作
-    if (changedValues.username !== undefined) {
-      return handleChange(allValues, changedValues.username as string)
-      // 可以在这里做其他操作，比如：
-      // - 更新其他字段
-      // - 调用 API
-      // - 更新状态
-    }
-  }
-  const [formItems] = useState<FormItemConfig[]>([
-    {
-      name: 'username',
-      label: '用户名',
-      placeholder: '请输入用户名',
-      componentType: 'input',
-      rules: [{ required: true, message: '请输入用户名' }],
-    },
-    { name: 'password', label: '密码', placeholder: '请输入密码', componentType: 'password' },
-    { name: 'email', label: '邮箱', placeholder: '请输入邮箱', componentType: 'email' },
-  ])
-  if (collapsed) return null
+  // 模型位置（暂时使用本地状态，后续可以连接到模型 store）
+  const [position, setPosition] = useState({ x: 0.0, y: 0.0, z: 0.0 })
+  
+  // Accordion 状态
+  const [sceneSettingsOpen, setSceneSettingsOpen] = useState(true)
+  const [modelPropertiesOpen, setModelPropertiesOpen] = useState(false)
 
   return (
-    <div className="control-panel-content">
-      <Collapse defaultActiveKey={['1']} ghost>
-        <Panel header="光照设置" key="1">
-          <div className="light-controls">
-            <div className="control-item">
-              <div className="control-label">
-                <span>环境光</span>
-                <span className="control-value">{lightConfig.ambientIntensity.toFixed(2)}</span>
-              </div>
-              <Slider
-                min={0}
-                max={1}
-                step={0.01}
-                value={lightConfig.ambientIntensity}
-                onChange={setAmbientIntensity}
-              />
-            </div>
+    <div className="control-panel">
+      <div className="control-panel-header">
+        <div className="control-panel-title-section">
+          <h1 className="control-panel-title">控制</h1>
+          <p className="control-panel-subtitle">调整场景和模型</p>
+        </div>
+        <button 
+          className="control-panel-toggle" 
+          title="切换面板"
+          onClick={onClose}
+        >
+          <SettingOutlined />
+        </button>
+      </div>
 
-            <div className="control-item">
-              <div className="control-label">
-                <span>平行光强度</span>
-                <span className="control-value">{lightConfig.directionalIntensity.toFixed(2)}</span>
-              </div>
-              <Slider
-                min={0}
-                max={2}
-                step={0.01}
-                value={lightConfig.directionalIntensity}
-                onChange={setDirectionalIntensity}
-              />
+      <div className="control-panel-content">
+        {/* Light Mode 切换 */}
+        <div className="light-mode-toggle">
+          <div className="light-mode-left">
+            <div className="light-mode-icon">
+              <SunOutlined />
             </div>
-
-            <div className="control-group">
-              <div className="control-group-title">平行光位置</div>
-              <div className="control-item">
-                <div className="control-label">
-                  <span>X 轴</span>
-                  <span className="control-value">
-                    {lightConfig.directionalPosition[0].toFixed(1)}
-                  </span>
-                </div>
-                <Slider
-                  min={-20}
-                  max={20}
-                  step={0.1}
-                  value={lightConfig.directionalPosition[0]}
-                  onChange={setDirectionalPositionX}
-                />
-              </div>
-              <div className="control-item">
-                <div className="control-label">
-                  <span>Y 轴</span>
-                  <span className="control-value">
-                    {lightConfig.directionalPosition[1].toFixed(1)}
-                  </span>
-                </div>
-                <Slider
-                  min={-20}
-                  max={20}
-                  step={0.1}
-                  value={lightConfig.directionalPosition[1]}
-                  onChange={setDirectionalPositionY}
-                />
-              </div>
-              <div className="control-item">
-                <div className="control-label">
-                  <span>Z 轴</span>
-                  <span className="control-value">
-                    {lightConfig.directionalPosition[2].toFixed(1)}
-                  </span>
-                </div>
-                <Slider
-                  min={-20}
-                  max={20}
-                  step={0.1}
-                  value={lightConfig.directionalPosition[2]}
-                  onChange={setDirectionalPositionZ}
-                />
-              </div>
-            </div>
-
-            <Button icon={<ReloadOutlined />} onClick={resetLight} block className="reset-btn">
-              重置光照
-            </Button>
-            <Button onClick={handleOpen} block className="reset-btn">
-              打开弹窗
-            </Button>
-            <DialogForm<FormInitialValues>
-              formItems={formItems}
-              open={open}
-              initialValues={formInitialValues}
-              onCancel={handleClose}
-              onValuesChange={handleValuesChange}
-            />
+            <p className="light-mode-label">明亮模式</p>
           </div>
-        </Panel>
-      </Collapse>
+          <ThemeSwitch checked={isLightMode} onChange={toggleTheme} />
+        </div>
+
+        {/* Accordions */}
+        <div className="accordions-container">
+          {/* 场景设置 Accordion */}
+          <details className="accordion-item" open={sceneSettingsOpen}>
+            <summary 
+              className="accordion-summary"
+              onClick={(e) => {
+                e.preventDefault()
+                setSceneSettingsOpen(!sceneSettingsOpen)
+              }}
+            >
+              <p className="accordion-title">场景设置</p>
+              <DownOutlined className={`accordion-icon ${sceneSettingsOpen ? 'open' : ''}`} />
+            </summary>
+            <div className="accordion-content">
+            {/* 环境光强度 */}
+            <div className="control-item">
+              <label className="control-label" htmlFor="ambient-intensity">
+                环境光强度
+              </label>
+              <div className="slider-container">
+                <input
+                  type="range"
+                  id="ambient-intensity"
+                  min="0"
+                  max="100"
+                  value={ambientIntensityPercent}
+                  onChange={handleAmbientIntensityChange}
+                  className="slider-input"
+                />
+                <span className="slider-value">{ambientIntensityPercent}%</span>
+              </div>
+            </div>
+
+            {/* 平行光强度 */}
+            <div className="control-item">
+              <label className="control-label" htmlFor="directional-intensity">
+                平行光强度
+              </label>
+              <div className="slider-container">
+                <input
+                  type="range"
+                  id="directional-intensity"
+                  min="0"
+                  max="200"
+                  value={directionalIntensityPercent}
+                  onChange={handleDirectionalIntensityChange}
+                  className="slider-input"
+                />
+                <span className="slider-value">{directionalIntensityPercent}%</span>
+              </div>
+            </div>
+
+            {/* 平行光位置 X */}
+            <div className="control-item">
+              <label className="control-label" htmlFor="directional-position-x">
+                平行光位置 X
+              </label>
+              <div className="slider-container">
+                <input
+                  type="range"
+                  id="directional-position-x"
+                  min="-50"
+                  max="50"
+                  step="0.1"
+                  value={dirPosX}
+                  onChange={handleDirectionalPositionXChange}
+                  className="slider-input"
+                />
+                <span className="slider-value">{dirPosX.toFixed(1)}</span>
+              </div>
+            </div>
+
+            {/* 平行光位置 Y */}
+            <div className="control-item">
+              <label className="control-label" htmlFor="directional-position-y">
+                平行光位置 Y
+              </label>
+              <div className="slider-container">
+                <input
+                  type="range"
+                  id="directional-position-y"
+                  min="-50"
+                  max="50"
+                  step="0.1"
+                  value={dirPosY}
+                  onChange={handleDirectionalPositionYChange}
+                  className="slider-input"
+                />
+                <span className="slider-value">{dirPosY.toFixed(1)}</span>
+              </div>
+            </div>
+
+            {/* 平行光位置 Z */}
+            <div className="control-item">
+              <label className="control-label" htmlFor="directional-position-z">
+                平行光位置 Z
+              </label>
+              <div className="slider-container">
+                <input
+                  type="range"
+                  id="directional-position-z"
+                  min="-50"
+                  max="50"
+                  step="0.1"
+                  value={dirPosZ}
+                  onChange={handleDirectionalPositionZChange}
+                  className="slider-input"
+                />
+                <span className="slider-value">{dirPosZ.toFixed(1)}</span>
+              </div>
+            </div>
+            </div>
+          </details>
+
+          {/* 模型属性 Accordion */}
+          <details className="accordion-item" open={modelPropertiesOpen}>
+            <summary 
+              className="accordion-summary"
+              onClick={(e) => {
+                e.preventDefault()
+                setModelPropertiesOpen(!modelPropertiesOpen)
+              }}
+            >
+              <p className="accordion-title">模型属性</p>
+              <DownOutlined className={`accordion-icon ${modelPropertiesOpen ? 'open' : ''}`} />
+            </summary>
+            <div className="accordion-content">
+              <p className="accordion-description">调整模型变换、材质和显示属性。</p>
+            {/* 位置 */}
+            <div className="control-item">
+              <label className="control-label">位置 (X, Y, Z)</label>
+              <div className="input-grid">
+                <input
+                  type="number"
+                  className="number-input"
+                  placeholder="X"
+                  value={position.x}
+                  onChange={(e) =>
+                    setPosition({ ...position, x: parseFloat(e.target.value) || 0 })
+                  }
+                  step="0.01"
+                />
+                <input
+                  type="number"
+                  className="number-input"
+                  placeholder="Y"
+                  value={position.y}
+                  onChange={(e) =>
+                    setPosition({ ...position, y: parseFloat(e.target.value) || 0 })
+                  }
+                  step="0.01"
+                />
+                <input
+                  type="number"
+                  className="number-input"
+                  placeholder="Z"
+                  value={position.z}
+                  onChange={(e) =>
+                    setPosition({ ...position, z: parseFloat(e.target.value) || 0 })
+                  }
+                  step="0.01"
+                />
+              </div>
+            </div>
+            </div>
+          </details>
+        </div>
+      </div>
     </div>
   )
 }

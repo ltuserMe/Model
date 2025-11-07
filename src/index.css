@@ -12,6 +12,50 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+
+  /* 全局颜色变量 - 主色 */
+  --color-primary: #258cf4;
+  --color-primary-hover: #1a7cd6;
+  --color-primary-20: #258cf420; /* rgba(37, 140, 244, 0.2) */
+  
+  /* 背景色 */
+  --color-bg-dark: #15202b;
+  --color-bg-dark-secondary: #1a2c3a;
+  --color-bg-dark-tertiary: #141d27;
+  --color-bg-light: #ffffff;
+  --color-bg-light-secondary: #e9ecef;
+  --color-bg-light-tertiary: #f5f7f8;
+  
+  /* 文字颜色 */
+  --color-text-dark: #111418;
+  --color-text-gray: #60758a;
+  --color-text-white: #ffffff;
+  --color-text-white-60: #ffffff99; /* rgba(255, 255, 255, 0.6) */
+  --color-text-white-40: #ffffff66; /* rgba(255, 255, 255, 0.4) */
+  
+  /* 边框颜色 */
+  --color-border-dark: #1a2c3a;
+  --color-border-light: #e9ecef;
+  --color-border-gray: #ced4da;
+  --color-border-white-10: #ffffff1a; /* rgba(255, 255, 255, 0.1) */
+  --color-border-white-20: #ffffff33; /* rgba(255, 255, 255, 0.2) */
+  
+  /* 科技感青色系 */
+  --color-cyan-00d9ff: #00d9ff;
+  --color-cyan-0099ff: #0099ff;
+  --color-cyan-0066ff: #0066ff;
+  --color-cyan-00ffff: #00ffff;
+  --color-cyan-00ccff: #00ccff;
+  
+  /* 透明度版本（用于渐变） */
+  --color-cyan-00d9ff-08: #00d9ff14; /* rgba(0, 217, 255, 0.08) */
+  --color-cyan-00d9ff-04: #00d9ff0a; /* rgba(0, 217, 255, 0.04) */
+  --color-cyan-00d9ff-15: #00d9ff26; /* rgba(0, 217, 255, 0.15) */
+  --color-cyan-0099ff-06: #0099ff0f; /* rgba(0, 153, 255, 0.06) */
+  --color-cyan-0099ff-02: #0099ff05; /* rgba(0, 153, 255, 0.02) */
+  
+  /* 全局过渡时间 */
+  --transition-theme: 0.3s ease;
 }
 
 /* 暗色主题 */
@@ -27,6 +71,11 @@
   color-scheme: light;
   color: rgba(0, 0, 0, 0.87);
   background-color: #ffffff;
+  
+  /* 覆盖背景色变量 */
+  --color-bg-light: #ffffff;
+  --color-bg-light-secondary: #e9ecef;
+  --color-bg-light-tertiary: #f5f7f8;
 }
 
 a {
@@ -43,7 +92,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color var(--transition-theme), color var(--transition-theme);
 }
 
 /* 暗色主题下的 body */

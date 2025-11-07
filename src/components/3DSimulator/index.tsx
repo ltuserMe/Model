@@ -5,6 +5,7 @@ import { useModelFile } from '@/hooks/useModelFile'
 import { Scene } from './Scene'
 import { Model } from './Model'
 import { EmptyState } from './EmptyState'
+import LoadingAnimation from '@/components/LoadingAnimation'
 
 export default function ThreeDSimulator() {
   // 分别订阅，避免返回新对象导致不必要的重渲染
@@ -17,6 +18,19 @@ export default function ThreeDSimulator() {
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+      {/* 当 isLoading 为 true 时显示加载动画 */}
+      {isLoading && (
+        <div style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          zIndex: 1000,
+        }}>
+          <LoadingAnimation text="加载模型中..." size="medium" variant="ring" />
+        </div>
+      )}
+
       {models.length === 0 && !isLoading && <EmptyState />}
       
       {error && (
@@ -39,11 +53,7 @@ export default function ThreeDSimulator() {
       )}
 
       <Suspense
-        fallback={
-          <div style={{ color: '#fff', padding: '20px', textAlign: 'center' }}>
-            {isLoading ? '加载模型中...' : '准备就绪'}
-          </div>
-        }
+        fallback={<LoadingAnimation text="加载模型中..." size="medium" variant="ring" />}
       >
         <Canvas
           camera={{ position: [0, 0, 5], fov: 75 }}

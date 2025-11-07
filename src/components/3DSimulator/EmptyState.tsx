@@ -1,18 +1,26 @@
 import React from 'react'
+import { UploadOutlined } from '@ant-design/icons'
+import { openFile } from '@/utils/fileUtils'
+import AnimatedButton from '@/components/AnimatedButton'
+import './EmptyState.css'
+
 export function EmptyState() {
+  const handleOpenFile = async () => {
+    await openFile()
+  }
+
   return (
-    <div
-      style={{
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        color: '#000000',
-        textAlign: 'center',
-        zIndex: 10,
-      }}
-    >
-      <p>请通过菜单 &quot;文件 → 打开模型&quot; 或按 Ctrl+O 选择模型文件</p>
+    <div className="empty-state">
+      <div className="empty-state-icon">
+        <UploadOutlined />
+      </div>
+      <h2 className="empty-state-title">未加载模型</h2>
+      <p className="empty-state-description">
+        将 3D 模型文件拖放到此处，或点击&ldquo;打开文件&rdquo;按钮开始。
+      </p>
+      <AnimatedButton onClick={handleOpenFile}>
+        打开文件
+      </AnimatedButton>
     </div>
   )
 }

@@ -37,7 +37,9 @@ export function useModelFile() {
     ) => {
       console.log('🚀 ~ handleModelFileSelected ~ data:', data)
 
+      const store = useModelStore.getState()
       try {
+        store.setLoading(true)
         let blobUrl: string | null = null
         let originalPath: string | null = null
         let buffer: Uint8Array | null = null
@@ -53,7 +55,8 @@ export function useModelFile() {
           buffer = data as Uint8Array
         } else if (typeof data === 'string') {
        
-          useModelStore.getState().addModel(data, data)
+          store.addModel(data, data)
+          store.setLoading(false)
           return
         }
 
@@ -65,14 +68,18 @@ export function useModelFile() {
           console.log('🚀 ~ 创建的 Blob URL:', blobUrl)
        
          
-          useModelStore.getState().addModel(blobUrl, originalPath || '未命名文件')
+          store.addModel(blobUrl, originalPath || '未命名文件')
+          store.setLoading(false)
         } else {
-          useModelStore.getState().setError('无效的文件数据格式')
+          store.setError('无效的文件数据格式')
+          store.setLoading(false)
         }
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : '加载文件时发生未知错误'
         console.error('处理模型文件时出错:', error)
-        useModelStore.getState().setError(errorMessage)
+        const store = useModelStore.getState()
+        store.setError(errorMessage)
+        store.setLoading(false)
       }
     }
 

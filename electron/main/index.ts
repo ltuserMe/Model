@@ -176,38 +176,38 @@ function createMenu() {
           accelerator: process.platform === 'darwin' ? 'Alt+Cmd+I' : 'Ctrl+Shift+I',
           role: 'toggleDevTools',
         },
-        { type: 'separator' },
-        {
-          label: '切换主题',
-          accelerator: 'CmdOrCtrl+T',
-          click: () => {
-            // 通知渲染进程切换主题
-            win?.webContents.send('theme-toggle')
-          },
-        },
-        { type: 'separator' },
-        {
-          label: '暗色主题',
-          type: 'radio',
-          checked: currentTheme === 'dark',
-          id: 'theme-dark',
-          click: () => {
-            currentTheme = 'dark'
-            updateMenuTheme('dark')
-            win?.webContents.send('theme-changed', 'dark')
-          },
-        },
-        {
-          label: '亮色主题',
-          type: 'radio',
-          checked: currentTheme === 'light',
-          id: 'theme-light',
-          click: () => {
-            currentTheme = 'light'
-            updateMenuTheme('light')
-            win?.webContents.send('theme-changed', 'light')
-          },
-        },
+        // { type: 'separator' },
+        // {
+        //   label: '切换主题',
+        //   accelerator: 'CmdOrCtrl+T',
+        //   click: () => {
+        //     // 通知渲染进程切换主题
+        //     win?.webContents.send('theme-toggle')
+        //   },
+        // },
+        // { type: 'separator' },
+        // {
+        //   label: '暗色主题',
+        //   type: 'radio',
+        //   checked: currentTheme === 'dark',
+        //   id: 'theme-dark',
+        //   click: () => {
+        //     currentTheme = 'dark'
+        //     updateMenuTheme('dark')
+        //     win?.webContents.send('theme-changed', 'dark')
+        //   },
+        // },
+        // {
+        //   label: '亮色主题',
+        //   type: 'radio',
+        //   checked: currentTheme === 'light',
+        //   id: 'theme-light',
+        //   click: () => {
+        //     currentTheme = 'light'
+        //     updateMenuTheme('light')
+        //     win?.webContents.send('theme-changed', 'light')
+        //   },
+        // },
         // { type: 'separator' },
         // { label: '实际大小', accelerator: 'CmdOrCtrl+0', role: 'resetZoom' },
         // { label: '放大', accelerator: 'CmdOrCtrl+Plus', role: 'zoomIn' },
@@ -293,6 +293,41 @@ ipcMain.handle('open-win', (_, arg) => {
 ipcMain.handle('open-model-file', async () => {
   console.log('🚀 ~ open-model-file: ~ openModelFileDialog:')
   return await openModelFileDialog()
+})
+
+// 保存模型文件对话框
+async function saveModelFileDialog(
+  defaultPath: string,
+  buffer: number[]
+): Promise<{ success: boolean; path?: string }> {
+  if (!win) return { success: false }
+
+  const result = await dialog.showSaveDialog(win, {
+    title: '保存模型文件',
+    defaultPath: defaultPath,
+    filters: [
+      { name: 'GLTF 文件', extensions: ['gltf'] },
+      { name: 'GLB 文件', extensions: ['glb'] },
+      { name: '所有文件', extensions: ['*'] },
+    ],
+  })
+
+  if (result.canceled || !result.filePath) {
+    return { success: false }
+  }
+
+  try {
+    const bufferData = Buffer.from(buffer)
+    await fsPromises.writeFile(result.filePath, bufferData)
+    return { success: true, path: result.filePath }
+  } catch (error) {
+    console.error('保存文件失败:', error)
+    return { success: false }
+  }
+}
+
+ipcMain.handle('save-model-file', async (_event, { defaultPath, buffer }: { defaultPath: string; buffer: number[] }) => {
+  return await saveModelFileDialog(defaultPath, buffer)
 })
 
 // 当前主题状态
