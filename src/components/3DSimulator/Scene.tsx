@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useRef } from 'react'
 import { OrbitControls } from '@react-three/drei'
 import { useLightStore } from '@/stores'
+import { useCanvasResize } from '@/hooks/useCanvasResize'
 
 interface InteractionContextType {
   isDragging: boolean
@@ -23,6 +24,9 @@ export function Scene() {
   const controlsRef = useRef<any>(null)
   const lightConfig = useLightStore((state) => state.lightConfig)
   console.log('🚀 ~ lightConfig:', lightConfig)
+
+  // 监听 Canvas 尺寸变化，在 CSS 过渡期间平滑处理
+  useCanvasResize(controlsRef)
 
   return (
     <InteractionContext.Provider value={{ isDragging, setIsDragging, controlsRef }}>

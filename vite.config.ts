@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import electron from 'vite-plugin-electron/simple'
 import pkg from './package.json'
+import { splitVendorChunkPlugin } from 'vite';
 
 export default defineConfig(({ command }) => {
   rmSync('dist-electron', { recursive: true, force: true })
@@ -15,12 +16,12 @@ export default defineConfig(({ command }) => {
   return {
     resolve: {
       alias: {
-        '@': path.join(__dirname, 'src'),
+        '@': path.join(__dirname, 'src'),//根节点配置
       },
-      dedupe: ['react', 'react-dom'],
+      dedupe: ['react', 'react-dom'],//分包chunk
     },
     optimizeDeps: {
-      include: [
+      include: [//预加载模块
         'react',
         'react-dom',
         'react/jsx-runtime',
@@ -35,6 +36,17 @@ export default defineConfig(({ command }) => {
       esbuildOptions: {
         target: 'esnext',
         format: 'esm',
+      },
+    },
+    build: {
+      cssCodeSplit: true, // 启用 CSS 提取
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            // 动态导入配置，将 react 和 react-dom 分离为单独的 chunk
+            vendor: ['react', 'react-dom'],
+          },
+        },
       },
     },
     plugins: [
@@ -81,6 +93,7 @@ export default defineConfig(({ command }) => {
         // See 👉 https://github.com/electron-vite/vite-plugin-electron-renderer
         renderer: {},
       }),
+      splitVendorChunkPlugin(), // 自动分离 vendor chunk
     ],
     server:
       process.env.VSCODE_DEBUG &&

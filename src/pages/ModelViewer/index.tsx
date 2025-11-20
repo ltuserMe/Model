@@ -6,11 +6,21 @@ import ControlPanel from './components/ControlPanel'
 import './index.css'
 import ThreeDSimulator from '@/components/3DSimulator'
 import AnimatedBackground from '@/components/AnimatedBackground'
+import ParticleBackground from '@/components/ParticleBackground'
+import GridBackground from '@/components/GridBackground'
+import GradientBackground from '@/components/GradientBackground'
+import SolidBackground from '@/components/SolidBackground'
+import { useBackgroundStore } from '@/stores'
 
 const { Content } = Layout
 
 const ModelViewer = () => {
   const [showControlPanel, setShowControlPanel] = useState(false)
+  const backgroundType = useBackgroundStore((state) => state.backgroundType)
+  const customColor = useBackgroundStore((state) => state.customColor)
+  const particleCount = useBackgroundStore((state) => state.particleCount)
+  const speed = useBackgroundStore((state) => state.speed)
+  const animationConfig = useBackgroundStore((state) => state.animationConfig)
 
   return (
     <Layout
@@ -42,8 +52,27 @@ const ModelViewer = () => {
           }}
         >
           <div className="viewer-area">
-            {/* 动画背景（网格 + 光晕 + 粒子） */}
-            <AnimatedBackground particleCount={80} speed={0.5} />
+            {/* 根据选择的背景类型显示不同的背景 */}
+            {backgroundType === 'animated' && (
+              <AnimatedBackground 
+                particleCount={particleCount} 
+                speed={speed} 
+                color={customColor}
+                animationConfig={animationConfig}
+              />
+            )}
+            {backgroundType === 'particles' && (
+              <ParticleBackground particleCount={particleCount} speed={speed} color={customColor} />
+            )}
+            {backgroundType === 'grid' && (
+              <GridBackground color={customColor} />
+            )}
+            {backgroundType === 'gradient' && (
+              <GradientBackground color={customColor} />
+            )}
+            {backgroundType === 'solid' && (
+              <SolidBackground color={customColor} />
+            )}
             <div className="canvas-container">
               <div className="canvas-placeholder">
                 <ThreeDSimulator />

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
-import { Vector3, Plane, type Object3D } from 'three'
+import { Vector3, Plane, Vector2, type Object3D } from 'three'
 
 interface UseDragModelOptions {
   /** 模型引用 */
@@ -44,7 +44,7 @@ export function useDragModel({ modelRef, enabled = true, onDragStart, onDragEnd 
       // 计算鼠标在拖拽平面上的位置
       const x = (event.clientX / gl.domElement.clientWidth) * 2 - 1
       const y = 1 - (event.clientY / gl.domElement.clientHeight) * 2
-      raycaster.setFromCamera({ x, y }, camera)
+      raycaster.setFromCamera(new Vector2(x, y), camera)
 
       const intersection = new Vector3()
       raycaster.ray.intersectPlane(dragPlaneRef.current, intersection)

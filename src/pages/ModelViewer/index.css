@@ -12,6 +12,8 @@
     height: 100%;
     position: relative;
     z-index: 1; /* 确保 Canvas 在粒子背景之上 */
+    /* 优化过渡期间的渲染性能 */
+    will-change: width, height;
   }
 
   .canvas-placeholder {

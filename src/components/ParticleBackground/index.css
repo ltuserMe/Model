@@ -7,6 +7,8 @@
   z-index: 0;
   pointer-events: none; /* 不阻挡鼠标事件 */
   opacity: 0.6;
+  /* 优化过渡期间的渲染性能 */
+  will-change: width, height;
 }
 
 /* 确保粒子 canvas 不阻挡交互 */

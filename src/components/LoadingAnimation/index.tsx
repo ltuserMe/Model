@@ -13,6 +13,7 @@ export default function LoadingAnimation({
   text = '加载中...',
   variant = 'ring',
 }: LoadingAnimationProps) {
+  // 添加淡入淡出动画
   return (
     <motion.div
       className={`loading-container loading-${size}`}
@@ -35,4 +36,3 @@ export default function LoadingAnimation({
     </motion.div>
   )
 }
-

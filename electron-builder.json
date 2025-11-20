@@ -37,5 +37,9 @@
     "provider": "generic",
     "channel": "latest",
     "url": ""
-  }
+  },
+  "fileAssociations": [
+  { "ext": "glb", "name": "GLB 3D Model", "role": "Viewer" },
+  { "ext": "gltf", "name": "GLTF 3D Model", "role": "Viewer" }
+]
 }

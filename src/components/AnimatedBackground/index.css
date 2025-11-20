@@ -7,6 +7,8 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  /* 优化过渡期间的渲染性能 */
+  will-change: width, height;
 }
 
 /* 科技网格背景 - 更精细的网格 */

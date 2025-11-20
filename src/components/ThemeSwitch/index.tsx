@@ -1,4 +1,3 @@
-import React from 'react'
 import styled from 'styled-components'
 
 interface ThemeSwitchProps {
@@ -18,7 +17,6 @@ const Switch = ({ checked, onChange }: ThemeSwitchProps) => {
 }
 
 const StyledWrapper = styled.div`
-  
   .switch {
     font-size: 17px;
     position: relative;
@@ -27,13 +25,11 @@ const StyledWrapper = styled.div`
     height: 2em;
   }
 
-
   .switch input {
     opacity: 0;
     width: 0;
     height: 0;
   }
-
 
   .slider {
     --background: #28096b;
@@ -50,7 +46,7 @@ const StyledWrapper = styled.div`
 
   .slider:before {
     position: absolute;
-    content: "";
+    content: '';
     height: 1.4em;
     width: 1.4em;
     border-radius: 50%;
@@ -72,4 +68,3 @@ const StyledWrapper = styled.div`
 `
 
 export default Switch
-

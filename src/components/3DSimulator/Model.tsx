@@ -135,9 +135,7 @@ export function Model({ modelPath, index }: ModelProps) {
   if (!clonedScene) return null
 
   return (
-    // @ts-expect-error - R3F 的 primitive 组件类型定义可能不完整
     <group ref={meshRef} {...(dragProps as any)}>
-      {/* @ts-expect-error - primitive 是 R3F 的标准组件，但类型定义可能不完整 */}
       <primitive object={clonedScene} />
     </group>
   )

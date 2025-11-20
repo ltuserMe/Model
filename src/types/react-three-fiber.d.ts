@@ -1,24 +1,9 @@
-/// <reference types="react" />
-/// <reference types="react/experimental" />
+import type { ThreeElements } from '@react-three/fiber'
 
-declare module '@react-three/fiber' {
-  import { ThreeElements } from '@react-three/fiber'
-  
-  export * from '@react-three/fiber'
-  
+declare global {
   namespace JSX {
     interface IntrinsicElements extends ThreeElements {}
   }
 }
 
-
-
-
-
-
-
-
-
-
-
-
+export {}

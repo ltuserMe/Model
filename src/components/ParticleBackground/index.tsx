@@ -8,11 +8,13 @@ import './index.css'
 interface ParticleBackgroundProps {
   particleCount?: number
   speed?: number
+  color?: string
 }
 
 export default function ParticleBackground({
   particleCount = 60,
   speed = 0.3,
+  color = '#1668dc',
 }: ParticleBackgroundProps) {
   const particlesInit = useCallback(async (engine: Engine) => {
     await loadSlim(engine)
@@ -45,7 +47,7 @@ export default function ParticleBackground({
             },
           },
           color: {
-            value: '#1668dc',
+            value: color,
           },
           shape: {
             type: 'circle',
@@ -73,7 +75,7 @@ export default function ParticleBackground({
           line_linked: {
             enable: true,
             distance: 150,
-            color: '#1668dc',
+            color: color,
             opacity: 0.3,
             width: 1,
           },
@@ -101,7 +103,10 @@ export default function ParticleBackground({
             onclick: {
               enable: false, // 禁用点击交互，避免阻挡操作栏
             },
-            resize: true,
+            resize: {
+              enable: true,
+              delay: 400, // 延迟 400ms 响应 resize，避免在 CSS 过渡期间频繁更新
+            },
           },
           modes: {
             grab: {
