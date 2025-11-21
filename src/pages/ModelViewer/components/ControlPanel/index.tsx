@@ -99,7 +99,7 @@ export default function ControlPanel({ onClose }: ControlPanelProps) {
         </button>
       </div>
 
-      <div className="control-panel-content">
+    <div className="control-panel-content">
         {/* Light Mode 切换 */}
         <div className="light-mode-toggle">
           <div className="light-mode-left">
@@ -185,7 +185,7 @@ export default function ControlPanel({ onClose }: ControlPanelProps) {
             </div>
 
             {/* 平行光位置 Y */}
-            <div className="control-item">
+              <div className="control-item">
               <label className="control-label" htmlFor="directional-position-y">
                 平行光位置 Y
               </label>
@@ -205,7 +205,7 @@ export default function ControlPanel({ onClose }: ControlPanelProps) {
             </div>
 
             {/* 平行光位置 Z */}
-            <div className="control-item">
+              <div className="control-item">
               <label className="control-label" htmlFor="directional-position-z">
                 平行光位置 Z
               </label>
@@ -376,7 +376,7 @@ export default function ControlPanel({ onClose }: ControlPanelProps) {
             </div>
           </details>
         </div>
-      </div>
+          </div>
     </div>
   )
 }

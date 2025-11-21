@@ -72,14 +72,14 @@
   align-items: center;
   justify-content: center;
   padding: 8px;
-  background: transparent;
-  border: none;
+    background: transparent;
+    border: none;
   border-radius: 8px;
   color: var(--color-text-gray);
   cursor: pointer;
   transition: all var(--transition-theme);
   font-size: 24px;
-}
+  }
 
 .control-panel-toggle svg {
   font-size: 24px;
@@ -234,7 +234,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 12px 0;
+    padding: 12px 0;
   list-style: none;
 }
 
@@ -245,7 +245,7 @@
 .accordion-title {
   color: var(--color-text-dark);
   font-size: 14px;
-  font-weight: 500;
+    font-weight: 500;
   margin: 0;
   line-height: 1.5;
 }
@@ -263,7 +263,7 @@
   color: var(--color-text-dark);
   transition: transform var(--transition-theme);
   transform: rotate(0deg);
-}
+  }
 
 [data-theme='light'] .accordion-icon {
   color: var(--color-text-dark);
@@ -275,14 +275,14 @@
 
 .accordion-icon.open {
   transform: rotate(180deg);
-}
+  }
 
 .accordion-content {
   padding-bottom: 12px;
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
   gap: 16px;
-}
+  }
 
 .accordion-description {
   color: var(--color-text-gray);
@@ -294,10 +294,10 @@
 
 [data-theme='dark'] .accordion-description {
   color: var(--color-text-white-60);
-}
+  }
 
 /* Control Items */
-.control-item {
+  .control-item {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -307,9 +307,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
+  }
 
-.control-label {
+  .control-label {
   font-size: 14px;
   color: var(--color-text-dark);
   font-weight: 500;
@@ -326,8 +326,8 @@
 
 /* Slider Styles */
 .slider-container {
-  display: flex;
-  align-items: center;
+    display: flex;
+    align-items: center;
   gap: 16px;
   width: 100%;
 }
@@ -345,7 +345,7 @@
   background: var(--color-border-gray);
   height: 6px;
   border-radius: 9999px;
-}
+  }
 
 [data-theme='dark'] .slider-input::-webkit-slider-runnable-track {
   background: var(--color-border-white-20);
@@ -396,8 +396,8 @@
   color: var(--color-text-gray);
   font-weight: 400;
   min-width: 40px;
-  text-align: right;
-}
+    text-align: right;
+  }
 
 [data-theme='dark'] .slider-value {
   color: var(--color-text-white-60);
@@ -587,7 +587,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-top: 8px;
+    margin-top: 8px;
 }
 
 .preset-card {
@@ -659,7 +659,7 @@
 
 [data-theme='dark'] .preset-name {
   color: var(--color-text-white-60);
-}
+    }
 
 .preset-card.active .preset-name {
   color: var(--color-primary);

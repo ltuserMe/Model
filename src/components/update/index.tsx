@@ -18,10 +18,11 @@ const Update = () => {
     onOk?: () => void
   }>({
     onCancel: () => setModalOpen(false),
-    onOk: () => window.ipcRenderer.invoke('start-download'),
+    onOk: () => window.ipcRenderer?.invoke('start-download'),
   })
 
   const checkUpdate = async () => {
+    if (!window.ipcRenderer) return
     setChecking(true)
     /**
      * @type {import('electron-updater').UpdateCheckResult | null | { message: string, error: Error }}
@@ -45,7 +46,7 @@ const Update = () => {
         ...state,
         cancelText: 'Cancel',
         okText: 'Update',
-        onOk: () => window.ipcRenderer.invoke('start-download'),
+        onOk: () => window.ipcRenderer?.invoke('start-download'),
       }))
       setUpdateAvailable(true)
     } else {
@@ -68,11 +69,12 @@ const Update = () => {
       ...state,
       cancelText: 'Later',
       okText: 'Install now',
-      onOk: () => window.ipcRenderer.invoke('quit-and-install'),
+      onOk: () => window.ipcRenderer?.invoke('quit-and-install'),
     }))
   }, [])
 
   useEffect(() => {
+    if (!window.ipcRenderer) return
     // Get version information and whether to update
     window.ipcRenderer.on('update-can-available', onUpdateCanAvailable)
     window.ipcRenderer.on('update-error', onUpdateError)
@@ -80,6 +82,7 @@ const Update = () => {
     window.ipcRenderer.on('update-downloaded', onUpdateDownloaded)
 
     return () => {
+      if (!window.ipcRenderer) return
       window.ipcRenderer.off('update-can-available', onUpdateCanAvailable)
       window.ipcRenderer.off('update-error', onUpdateError)
       window.ipcRenderer.off('download-progress', onDownloadProgress)

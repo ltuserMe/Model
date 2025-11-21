@@ -14,6 +14,8 @@ export default defineConfig(({ command }) => {
   const sourcemap = isServe || !!process.env.VSCODE_DEBUG
 
   return {
+    // 关键：打包后资源路径改为相对路径（适配 Electron 的 file:// 协议）
+    base: './',
     resolve: {
       alias: {
         '@': path.join(__dirname, 'src'),//根节点配置
@@ -38,6 +40,8 @@ export default defineConfig(({ command }) => {
         format: 'esm',
       },
     },
+    // 关键：让 Vite 识别 3D 资源后缀，打包时复制到 dist/assets
+    assetsInclude: ['**/*.glb', '**/*.gltf', '**/*.fbx'],
     build: {
       cssCodeSplit: true, // 启用 CSS 提取
       rollupOptions: {
@@ -84,6 +88,10 @@ export default defineConfig(({ command }) => {
               outDir: 'dist-electron/preload',
               rollupOptions: {
                 external: Object.keys('dependencies' in pkg ? pkg.dependencies : {}),
+                output: {
+                  format: 'es',
+                  entryFileNames: 'index.mjs',
+                },
               },
             },
           },

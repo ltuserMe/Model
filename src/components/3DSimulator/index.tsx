@@ -63,7 +63,7 @@ export default function ThreeDSimulator() {
           }}
           dpr={[1, window.devicePixelRatio || 2]}
           style={{ width: '100%', height: '100%', display: 'block' }}
-          resize={{ debounce: 0, scroll: 0 }}
+          resize={{ debounce: 0, scroll: false }}
         >
           <Scene />
           {/* 渲染所有模型，每个模型都有独立的 useGLTF 实例和位置偏移 */}

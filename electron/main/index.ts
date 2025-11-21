@@ -19,7 +19,20 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 // ├─┬ dist
 // │ └── index.html    > Electron-Renderer
 //
-process.env.APP_ROOT = path.join(__dirname, '../..')
+// 在打包后，__dirname 指向 app.asar/dist-electron/main
+// 使用 app.getAppPath() 获取正确的应用路径（支持 asar）
+const getAppPath = () => {
+  // 在开发环境中，使用 __dirname 计算
+  // 在生产环境中，使用 app.getAppPath() 获取正确的路径
+  if (app.isPackaged) {
+    // 打包后，app.getAppPath() 返回 app.asar 的路径
+    return app.getAppPath()
+  }
+  // 开发环境，使用 __dirname 计算
+  return path.join(__dirname, '../..')
+}
+
+process.env.APP_ROOT = getAppPath()
 
 export const MAIN_DIST = path.join(process.env.APP_ROOT, 'dist-electron')
 export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist')
@@ -86,7 +99,39 @@ async function createWindow() {
     // Open devTool if the app is not packaged
     win.webContents.openDevTools()
   } else {
-    win.loadFile(indexHtml)
+    // 在生产环境中，正确加载打包后的 index.html
+    // 打包后：__dirname 指向 app.asar/dist-electron/main
+    // dist/index.html 在 app.asar/dist/index.html
+    // loadFile 会自动处理 asar 中的文件，使用相对路径即可
+    const htmlPath = path.join(__dirname, '../../dist/index.html')
+    
+    // 开发环境调试信息
+    if (!app.isPackaged) {
+      console.log('开发环境 - 加载 HTML:', indexHtml)
+    } else {
+      console.log('生产环境 - 加载 HTML:', htmlPath)
+      console.log('app.getAppPath():', app.getAppPath())
+      console.log('__dirname:', __dirname)
+    }
+    
+    win.loadFile(htmlPath).catch((error) => {
+      console.error('加载 index.html 失败:', error)
+      console.error('尝试的路径:', htmlPath)
+      // 如果失败，尝试使用 app.getAppPath() 构建路径
+      if (win && app.isPackaged) {
+        const fallbackPath = path.join(app.getAppPath(), 'dist', 'index.html')
+        console.log('尝试 fallback 路径:', fallbackPath)
+        win.loadFile(fallbackPath).catch((fallbackError) => {
+          console.error('Fallback 路径也失败:', fallbackError)
+          // 最后尝试：直接使用 indexHtml（开发环境路径）
+          if (win) {
+            win.loadFile(indexHtml).catch((finalError) => {
+              console.error('所有路径都失败:', finalError)
+            })
+          }
+        })
+      }
+    })
   }
 
   // Test actively push message to the Electron-Renderer
