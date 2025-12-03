@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useRef } from 'react'
-import { OrbitControls } from '@react-three/drei'
+import { Environment, OrbitControls } from '@react-three/drei'
 import { useLightStore } from '@/stores'
 import { useCanvasResize } from '@/hooks/useCanvasResize'
 
@@ -22,7 +22,7 @@ export function useInteraction() {
 export function Scene() {
   const [isDragging, setIsDragging] = useState(false)
   const controlsRef = useRef<any>(null)
-  const lightConfig = useLightStore((state) => state.lightConfig)
+  const lightConfig = useLightStore(state => state.lightConfig)
   console.log('🚀 ~ lightConfig:', lightConfig)
 
   // 监听 Canvas 尺寸变化，在 CSS 过渡期间平滑处理
@@ -30,16 +30,41 @@ export function Scene() {
 
   return (
     <InteractionContext.Provider value={{ isDragging, setIsDragging, controlsRef }}>
+      {/* 地面：长50、宽30的长方形 */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+        <planeGeometry args={[80, 40]} />
+        <meshStandardMaterial color="#808080" />
+      </mesh>
+      <color attach="background" args={['#1a1a1a']} />
+
       <ambientLight intensity={lightConfig.ambientIntensity} />
-      <directionalLight position={lightConfig.directionalPosition} intensity={lightConfig.directionalIntensity} />
+      <directionalLight
+        position={lightConfig.directionalPosition}
+        intensity={lightConfig.directionalIntensity}
+      />
+      <Environment preset="warehouse" />
       <OrbitControls
         ref={controlsRef}
         enabled={!isDragging}
         enableDamping
         dampingFactor={0.05}
-        minDistance={1}
-        maxDistance={50}
+        // 1. 俯仰角限制：-10°（微俯视）到 60°（俯视+微仰视），避免钻地/翻背
+        minPolarAngle={Math.PI * 0.05} // 约-10°（弧度制）
+        maxPolarAngle={Math.PI * 0.33} // 约60°（弧度制）
+        // 2. 方位角限制：默认360°旋转（允许看车间四周），如需限制±180°可打开下面两行
+        minAzimuthAngle={-Math.PI} // 左限-180°
+        maxAzimuthAngle={Math.PI} // 右限180°
+        // 3. 相机距离限制（相对于车间中心）：最近5米，最远30米（适配50×30车间）
+        minDistance={5}
+        maxDistance={60}
+        // 4. 禁止相机平移（可选：工业监控更适合“围绕车间旋转查看”，平移容易跑偏）
+        enablePan={false}
+        // 5. 旋转速度（优化操作体验，避免太快）
+        rotateSpeed={0.8}
+        // 6. 缩放速度
+        zoomSpeed={1.2}
       />
+      {/* <Environment preset="city" /> */}
     </InteractionContext.Provider>
   )
 }

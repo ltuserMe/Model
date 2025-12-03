@@ -1,12 +1,22 @@
 import { create } from 'zustand'
 import { modelApi, type ModelInfo } from '@/services/api'
 
-export interface ModelItem {
-  id: string
-  modelPath: string // 模型文件的完整 URL
-  name: string
-  thumbnail?: string
-  description?: string
+// export interface ModelItem {
+//   id: string
+//   modelPath: string // 模型文件的完整 URL
+//   name: string
+//   thumbnail?: string
+//   description?: string
+//   position?: [number, number, number] //机台模型的位置
+//   rotation?: [number, number, number] //机台模型的旋转
+//   status?: string //机台模型的状态
+//   faultInfo?: {
+//     code: string
+//     message: string
+//   }
+// }
+export interface ModelItem extends ModelInfo {
+  modelPath: string
 }
 
 interface ModelState {
@@ -35,7 +45,7 @@ export const useModelStore = create<ModelStore>((set, get) => ({
   error: null,
   currentModelId: null,
 
-  loadModels: async (params) => {
+  loadModels: async params => {
     set({ isLoading: true, error: null })
     try {
       const response = await modelApi.getModels(params)
@@ -45,6 +55,10 @@ export const useModelStore = create<ModelStore>((set, get) => ({
         name: model.name,
         thumbnail: model.thumbnail ? modelApi.getModelUrl(model.thumbnail) : undefined,
         description: model.description,
+        position: model.position,
+        rotation: model.rotation,
+        status: model.status,
+        faultInfo: model.faultInfo,
       }))
       set({ models: modelItems, isLoading: false })
     } catch (error: any) {
@@ -54,7 +68,7 @@ export const useModelStore = create<ModelStore>((set, get) => ({
     }
   },
 
-  loadModel: async (id) => {
+  loadModel: async id => {
     set({ isLoading: true, error: null })
     try {
       const model = await modelApi.getModel(id)
@@ -64,15 +78,19 @@ export const useModelStore = create<ModelStore>((set, get) => ({
         name: model.name,
         thumbnail: model.thumbnail ? modelApi.getModelUrl(model.thumbnail) : undefined,
         description: model.description,
+        position: model.position,
+        rotation: model.rotation,
+        status: model.status,
+        faultInfo: model.faultInfo,
       }
-      
+
       // 如果模型不在列表中，添加到列表
       const state = get()
-      const exists = state.models.some((m) => m.id === model.id)
+      const exists = state.models.some(m => m.id === model.id)
       if (!exists) {
         set({ models: [...state.models, modelItem] })
       }
-      
+
       set({ currentModelId: id, isLoading: false })
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || error?.message || '加载模型失败'
@@ -81,7 +99,7 @@ export const useModelStore = create<ModelStore>((set, get) => ({
     }
   },
 
-  setCurrentModel: (id) => {
+  setCurrentModel: id => {
     set({ currentModelId: id })
   },
 
@@ -98,4 +116,3 @@ export const useModelStore = create<ModelStore>((set, get) => ({
     })
   },
 }))
-

@@ -1,0 +1,135 @@
+import React, { useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { Mesh, MeshStandardMaterial } from 'three'
+import { Html } from '@react-three/drei'
+
+interface FaultInfo {
+  faultTime: string
+  faultType: string
+  faultDescription: string
+  faultSolution: string
+  faultStatus: string
+  faultSeverity: string
+  faultPriority: string
+}
+
+interface FaultMarkerProps {
+  /** 标记在模型局部坐标中的位置（通常是头顶） */
+  position: [number, number, number]
+  /** 小球基础半径（会在内部做一点缩放动画） */
+  radius: number
+  /** 状态：只有 error 时才显示，其他可以直接不渲染这个组件 */
+  status?: string
+  /** 故障信息（用于悬浮提示） */
+  faultInfo?: FaultInfo
+}
+
+export const FaultMarker: React.FC<FaultMarkerProps> = ({
+  position,
+  radius,
+  status,
+  faultInfo,
+}) => {
+  // 不是故障就不渲染
+  if (status !== 'error') return null
+
+  const markerRef = useRef<Mesh | null>(null)
+  const [hovered, setHovered] = useState(false)
+  const timeRef = useRef(0)
+
+  // 呼吸动画：发光 + 轻微缩放
+  useFrame((_, delta) => {
+    if (!markerRef.current) return
+    timeRef.current += delta * 1.2 // 这里的 1.2 控制整体速度
+
+    const t = timeRef.current
+    const wave = (Math.sin(t * 2) + 1) / 2 // 0~1，频率 4 可自行调整
+
+    const mat = markerRef.current.material as MeshStandardMaterial
+    if (mat) {
+      // 亮度 0.8~2.0
+      mat.emissiveIntensity = 0.8 + wave * 1.2
+    }
+
+    const baseScale = 1
+    const scaleAmp = 0.3 // 缩放振幅
+    const s = baseScale + scaleAmp * (wave - 0.5) * 2 // 0.7~1.3
+    markerRef.current.scale.set(s, s, s)
+  })
+
+  return (
+    <mesh
+      ref={markerRef}
+      position={position}
+      onPointerOver={e => {
+        e.stopPropagation()
+        setHovered(true)
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={e => {
+        e.stopPropagation()
+        setHovered(false)
+        document.body.style.cursor = 'default'
+      }}
+    >
+      {/* 球体 */}
+      <sphereGeometry args={[radius, 16, 16]} />
+      {/* 皮肤 */}
+      <meshStandardMaterial color="#ff4d4f" emissive="#ff4d4f" emissiveIntensity={1.5} />
+
+      {hovered && (
+        <Html occlude={false}>
+          <div
+            style={{
+              minWidth: 140,
+              maxWidth: 220,
+              padding: '6px 10px',
+              borderRadius: 6,
+              background: 'linear-gradient(135deg, #1f2933, #111827)', // 深色工业风背景
+              border: '1px solid rgba(148, 163, 184, 0.6)', // 灰蓝边框
+              boxShadow: '0 8px 18px rgba(0, 0, 0, 0.45)', // 下方阴影
+              color: '#e5e7eb',
+              fontSize: 12,
+              //   lineHeight: 1.4,
+              whiteSpace: 'normal',
+            }}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                width: '100%',
+                height: '100%',
+                justifyContent: 'center',
+
+                marginBottom: 4,
+                color: '#f97316', // 橙色强调文字
+                fontSize: 11,
+                letterSpacing: '0.08em',
+                wordWrap: 'normal',
+              }}
+            >
+              ● 故障告警
+            </div>
+
+            <div style={{ fontWeight: 500 }}>{faultInfo?.faultDescription ?? '设备故障'}</div>
+
+            {faultInfo?.faultType && (
+              <div style={{ marginTop: 2, fontSize: 11, color: '#9ca3af' }}>
+                类型：{faultInfo.faultType}
+              </div>
+            )}
+
+            {faultInfo?.faultTime && (
+              <div style={{ marginTop: 2, fontSize: 10, color: '#6b7280' }}>
+                时间：{faultInfo.faultTime}
+              </div>
+            )}
+          </div>
+        </Html>
+      )}
+    </mesh>
+  )
+}
