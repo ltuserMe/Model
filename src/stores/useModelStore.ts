@@ -1,81 +1,101 @@
 import { create } from 'zustand'
+import { modelApi, type ModelInfo } from '@/services/api'
 
 export interface ModelItem {
   id: string
-  modelPath: string
-  originalPath: string
+  modelPath: string // 模型文件的完整 URL
   name: string
+  thumbnail?: string
+  description?: string
 }
 
 interface ModelState {
   models: ModelItem[]
   isLoading: boolean
   error: string | null
+  currentModelId: string | null // 当前查看的模型 ID
 }
 
 interface ModelStore extends ModelState {
-  addModel: (path: string, originalPath: string) => void
-  removeModel: (id: string) => void
-  clearModels: () => void
-  setLoading: (isLoading: boolean) => void
-  setError: (error: string | null) => void
+  // 从后端加载模型列表
+  loadModels: (params?: { page?: number; pageSize?: number; search?: string }) => Promise<void>
+  // 加载单个模型
+  loadModel: (id: string) => Promise<void>
+  // 设置当前模型
+  setCurrentModel: (id: string | null) => void
+  // 清除错误
+  clearError: () => void
+  // 重置状态
+  reset: () => void
 }
 
-function extractFileName(path: string): string {
-  const parts = path.replace(/\\/g, '/').split('/')
-  return parts[parts.length - 1] || '未命名模型'
-}
-
-function generateModelId(): string {
-  return `model-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-}
-
-export const useModelStore = create<ModelStore>((set) => ({
+export const useModelStore = create<ModelStore>((set, get) => ({
   models: [],
   isLoading: false,
   error: null,
+  currentModelId: null,
 
-  addModel: (path, originalPath) => {
-    set((state) => {
-      const exists = state.models.some((m) => m.originalPath === originalPath || m.modelPath === path)
-      if (exists) return state
-
-      const newModel: ModelItem = {
-        id: generateModelId(),
-        modelPath: path,
-        originalPath,
-        name: extractFileName(originalPath),
-      }
-
-      return {
-        ...state,
-        models: [...state.models, newModel],
-        error: null,
-      }
-    })
+  loadModels: async (params) => {
+    set({ isLoading: true, error: null })
+    try {
+      const response = await modelApi.getModels(params)
+      const modelItems: ModelItem[] = response.models.map((model: ModelInfo) => ({
+        id: model.id,
+        modelPath: modelApi.getModelUrl(model.url), // 转换为完整 URL
+        name: model.name,
+        thumbnail: model.thumbnail ? modelApi.getModelUrl(model.thumbnail) : undefined,
+        description: model.description,
+      }))
+      set({ models: modelItems, isLoading: false })
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || '加载模型列表失败'
+      set({ error: errorMessage, isLoading: false })
+      console.error('加载模型列表失败:', error)
+    }
   },
 
-  removeModel: (id) => {
-    set((state) => ({
-      ...state,
-      models: state.models.filter((model) => model.id !== id),
-    }))
+  loadModel: async (id) => {
+    set({ isLoading: true, error: null })
+    try {
+      const model = await modelApi.getModel(id)
+      const modelItem: ModelItem = {
+        id: model.id,
+        modelPath: modelApi.getModelUrl(model.url),
+        name: model.name,
+        thumbnail: model.thumbnail ? modelApi.getModelUrl(model.thumbnail) : undefined,
+        description: model.description,
+      }
+      
+      // 如果模型不在列表中，添加到列表
+      const state = get()
+      const exists = state.models.some((m) => m.id === model.id)
+      if (!exists) {
+        set({ models: [...state.models, modelItem] })
+      }
+      
+      set({ currentModelId: id, isLoading: false })
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || '加载模型失败'
+      set({ error: errorMessage, isLoading: false })
+      console.error('加载模型失败:', error)
+    }
   },
 
-  clearModels: () => {
+  setCurrentModel: (id) => {
+    set({ currentModelId: id })
+  },
+
+  clearError: () => {
+    set({ error: null })
+  },
+
+  reset: () => {
     set({
       models: [],
       isLoading: false,
       error: null,
+      currentModelId: null,
     })
-  },
-
-  setLoading: (isLoading) => {
-    set((state) => ({ ...state, isLoading }))
-  },
-
-  setError: (error) => {
-    set((state) => ({ ...state, error, isLoading: false }))
   },
 }))
 

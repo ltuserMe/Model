@@ -6,6 +6,4 @@ export { useViewModeStore } from './useViewModeStore'
 export type { ViewMode } from './useViewModeStore'
 export { useToolStore } from './useToolStore'
 export type { ToolType } from './useToolStore'
-export { useBackgroundStore } from './useBackgroundStore'
-export type { BackgroundType, BackgroundPreset, AnimationConfig } from './useBackgroundStore'
 

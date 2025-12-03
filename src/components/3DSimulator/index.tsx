@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { useModelStore } from '@/stores'
-import { useModelFile } from '@/hooks/useModelFile'
+import { useModelLoader } from '@/hooks/useModelLoader'
 import { Scene } from './Scene'
 import { Model } from './Model'
 import { EmptyState } from './EmptyState'
@@ -13,8 +13,8 @@ export default function ThreeDSimulator() {
   const isLoading = useModelStore((state) => state.isLoading)
   const error = useModelStore((state) => state.error)
 
-  // 监听窗口加载文件
-  useModelFile()
+  // 自动加载模型列表
+  useModelLoader(true)
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>

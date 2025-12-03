@@ -1,41 +1,7 @@
-/* 主视图区 */
-.viewer-area {
-  position: absolute;
-  top: 0;
-  left: 0;
+/* 模型查看器页面样式 */
+.model-viewer-container {
   width: 100%;
   height: 100%;
-  transition: background-color var(--transition-theme);
-
-  .canvas-container {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    z-index: 1; /* 确保 Canvas 在粒子背景之上 */
-    /* 优化过渡期间的渲染性能 */
-    will-change: width, height;
-  }
-
-  .canvas-placeholder {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    border: none;
-  }
-}
-
-/* 深色主题样式 */
-[data-theme="dark"] .viewer-area {
-  background: 
-    radial-gradient(ellipse at top, var(--color-cyan-00d9ff-08) 0%, transparent 50%),
-    radial-gradient(ellipse at bottom, var(--color-cyan-0099ff-06) 0%, transparent 50%),
-    #000000;
-}
-
-/* 浅色主题样式 */
-[data-theme="light"] .viewer-area {
-  background: 
-    radial-gradient(ellipse at top, var(--color-cyan-00d9ff-04) 0%, transparent 50%),
-    radial-gradient(ellipse at bottom, var(--color-cyan-0099ff-02) 0%, transparent 50%),
-    var(--color-bg-light-tertiary);
+  position: relative;
+  background: #000000;
 }
