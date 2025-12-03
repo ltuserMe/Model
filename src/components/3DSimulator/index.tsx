@@ -57,7 +57,7 @@ export default function ThreeDSimulator() {
       <Suspense fallback={<LoadingAnimation text="加载模型中..." size="medium" variant="ring" />}>
         <Canvas
         // 初始化相机位置
-          camera={{ position: [0, 0, 75], fov: 75 }}
+          camera={{ position: [-75, 40, 0], fov: 75 }}
           // 初始化渲染器
           gl={{
             antialias: true,

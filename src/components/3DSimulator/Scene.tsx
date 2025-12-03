@@ -11,7 +11,7 @@ interface InteractionContextType {
 
 const InteractionContext = createContext<InteractionContextType>({
   isDragging: false,
-  setIsDragging: () => {},
+  setIsDragging: () => { },
   controlsRef: { current: null },
 })
 
@@ -42,7 +42,7 @@ export function Scene() {
         position={lightConfig.directionalPosition}
         intensity={lightConfig.directionalIntensity}
       />
-      <Environment preset="warehouse" />
+      {/* <Environment preset="warehouse" /> */}
       <OrbitControls
         ref={controlsRef}
         enabled={!isDragging}
@@ -50,15 +50,20 @@ export function Scene() {
         dampingFactor={0.05}
         // 1. 俯仰角限制：-10°（微俯视）到 60°（俯视+微仰视），避免钻地/翻背
         minPolarAngle={Math.PI * 0.05} // 约-10°（弧度制）
-        maxPolarAngle={Math.PI * 0.33} // 约60°（弧度制）
+        // maxPolarAngle={Math.PI * 0.33} // 约60°（弧度制）
         // 2. 方位角限制：默认360°旋转（允许看车间四周），如需限制±180°可打开下面两行
         minAzimuthAngle={-Math.PI} // 左限-180°
         maxAzimuthAngle={Math.PI} // 右限180°
         // 3. 相机距离限制（相对于车间中心）：最近5米，最远30米（适配50×30车间）
         minDistance={5}
         maxDistance={60}
+        // 禁用旋转
+        enableRotate={false}
         // 4. 禁止相机平移（可选：工业监控更适合“围绕车间旋转查看”，平移容易跑偏）
-        enablePan={false}
+
+        enablePan={true}
+        // 平移在相机视角平面内（前后左右），而不是屏幕空间
+        screenSpacePanning={false}
         // 5. 旋转速度（优化操作体验，避免太快）
         rotateSpeed={0.8}
         // 6. 缩放速度

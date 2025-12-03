@@ -31,11 +31,24 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
   faultInfo,
 }) => {
   // 不是故障就不渲染
-  if (status !== 'error') return null
+  // if (status !== 'error') return null
 
   const markerRef = useRef<Mesh | null>(null)
-  const [hovered, setHovered] = useState(false)
+  const [markerHovered, setMarkerHovered] = useState(false)
+  const [cardHovered, setCardHovered] = useState(false)
+  const hovered = markerHovered || cardHovered
+  // const [hovered, setHovered] = useState(false)
   const timeRef = useRef(0)
+  const statusColor = {
+    error: '#ff4d4f',
+    warning: '#faad14',
+    success: '#52c41a',
+  }
+  const statusText = {
+    error: '故障告警',
+    warning: '故障警告',
+    success: '正常',
+  }
 
   // 呼吸动画：发光 + 轻微缩放
   useFrame((_, delta) => {
@@ -43,7 +56,7 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
     timeRef.current += delta * 1.2 // 这里的 1.2 控制整体速度
 
     const t = timeRef.current
-    const wave = (Math.sin(t * 2) + 1) / 2 // 0~1，频率 4 可自行调整
+    const wave = (Math.sin(t * 1) + 1) / 2 // 0~1，频率 4 可自行调整
 
     const mat = markerRef.current.material as MeshStandardMaterial
     if (mat) {
@@ -52,7 +65,7 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
     }
 
     const baseScale = 1
-    const scaleAmp = 0.3 // 缩放振幅
+    const scaleAmp = 0.2 // 缩放振幅
     const s = baseScale + scaleAmp * (wave - 0.5) * 2 // 0.7~1.3
     markerRef.current.scale.set(s, s, s)
   })
@@ -63,19 +76,19 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
       position={position}
       onPointerOver={e => {
         e.stopPropagation()
-        setHovered(true)
+        setMarkerHovered(true)
         document.body.style.cursor = 'pointer'
       }}
       onPointerOut={e => {
         e.stopPropagation()
-        setHovered(false)
+        setMarkerHovered(false)
         document.body.style.cursor = 'default'
       }}
     >
       {/* 球体 */}
       <sphereGeometry args={[radius, 16, 16]} />
       {/* 皮肤 */}
-      <meshStandardMaterial color="#ff4d4f" emissive="#ff4d4f" emissiveIntensity={1.5} />
+      <meshStandardMaterial color={statusColor[status as keyof typeof statusColor]} emissive={statusColor[status as keyof typeof statusColor]} emissiveIntensity={1.5} />
 
       {hovered && (
         <Html occlude={false}>
@@ -93,8 +106,8 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
               //   lineHeight: 1.4,
               whiteSpace: 'normal',
             }}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
+            onMouseEnter={() => setCardHovered(true)}
+            onMouseLeave={() => setCardHovered(false)}
           >
             <div
               style={{
@@ -111,7 +124,7 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
                 wordWrap: 'normal',
               }}
             >
-              ● 故障告警
+              ● {statusText[status as keyof typeof statusText]}
             </div>
 
             <div style={{ fontWeight: 500 }}>{faultInfo?.faultDescription ?? '设备故障'}</div>

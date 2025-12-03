@@ -36,6 +36,11 @@ export function useModelAutoCenter({
     const maxDim = Math.max(modelSize.x, modelSize.y, modelSize.z)
     const distance = maxDim * distanceFactor
 
+    console.log('模型包围盒:',
+      'min.y =', min.y,
+      'max.y =', box.max.y,
+      'size.y =', modelSize.y,
+    )
     // 将模型中心移动到原点，然后加上位置偏移，避免重叠
     if (meshRef.current) {
       // meshRef.current.position.x = -center.x + positionOffset[0]
@@ -48,6 +53,7 @@ export function useModelAutoCenter({
       meshRef.current.position.z = positionOffset[2]
       // Y 用“底部贴地”：把包围盒底部挪到 y = 0，然后再加偏移
       meshRef.current.position.y = -min.y + positionOffset[1]
+      console.log('模型世界坐标 y =', meshRef.current.position.y)
     }
     if (meshRef.current && rotation) {
       meshRef.current.rotation.set(rotation[0], rotation[1], rotation[2])
