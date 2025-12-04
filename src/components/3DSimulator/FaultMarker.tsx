@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { ThreeEvent, useFrame } from '@react-three/fiber'
 import { Mesh, MeshStandardMaterial } from 'three'
 import { Html } from '@react-three/drei'
+import { ModelDialog } from './ModelDialog'
 
 interface FaultInfo {
   faultTime: string
@@ -22,6 +23,10 @@ interface FaultMarkerProps {
   status?: string
   /** 故障信息（用于悬浮提示） */
   faultInfo?: FaultInfo
+  /** 模型路径 */
+  modelPath?: string
+  /** 点击小球时的回调 */
+  onMarkerClick?: (modelPath?: string) => void
 }
 
 export const FaultMarker: React.FC<FaultMarkerProps> = ({
@@ -29,6 +34,8 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
   radius,
   status,
   faultInfo,
+  modelPath,
+  onMarkerClick,
 }) => {
   // 不是故障就不渲染
   // if (status !== 'error') return null
@@ -37,7 +44,7 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
   const [markerHovered, setMarkerHovered] = useState(false)
   const [cardHovered, setCardHovered] = useState(false)
   const hovered = markerHovered || cardHovered
-  // const [hovered, setHovered] = useState(false)
+
   const timeRef = useRef(0)
   const statusColor = {
     error: '#ff4d4f',
@@ -84,11 +91,20 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
         setMarkerHovered(false)
         document.body.style.cursor = 'default'
       }}
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        console.log('modelPath组件', modelPath)
+        e.stopPropagation()
+        onMarkerClick?.(modelPath)
+      }}
     >
       {/* 球体 */}
       <sphereGeometry args={[radius, 16, 16]} />
       {/* 皮肤 */}
-      <meshStandardMaterial color={statusColor[status as keyof typeof statusColor]} emissive={statusColor[status as keyof typeof statusColor]} emissiveIntensity={1.5} />
+      <meshStandardMaterial
+        color={statusColor[status as keyof typeof statusColor]}
+        emissive={statusColor[status as keyof typeof statusColor]}
+        emissiveIntensity={1.5}
+      />
 
       {hovered && (
         <Html occlude={false}>

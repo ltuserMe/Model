@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react'
+import React, { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { useModelStore } from '@/stores'
 import { useModelLoader } from '@/hooks/useModelLoader'
@@ -6,6 +6,7 @@ import { Scene } from './Scene'
 import { Model } from './Model'
 import { EmptyState } from './EmptyState'
 import LoadingAnimation from '@/components/LoadingAnimation'
+import { ModelDialog } from './ModelDialog'
 
 export default function ThreeDSimulator() {
   // 分别订阅，避免返回新对象导致不必要的重渲染
@@ -15,7 +16,8 @@ export default function ThreeDSimulator() {
 
   // 自动加载模型列表
   useModelLoader(true)
-
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [modelPath, setModelPath] = useState('')
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
       {/* 当 isLoading 为 true 时显示加载动画 */}
@@ -56,13 +58,13 @@ export default function ThreeDSimulator() {
 
       <Suspense fallback={<LoadingAnimation text="加载模型中..." size="medium" variant="ring" />}>
         <Canvas
-        // 初始化相机位置
+          // 初始化相机位置
           camera={{ position: [-75, 40, 0], fov: 75 }}
           // 初始化渲染器
           gl={{
             antialias: true,
             preserveDrawingBuffer: false,
-            // clearColor: '#1a1a1a', 
+            // clearColor: '#1a1a1a',
           }}
           dpr={[1, window.devicePixelRatio || 2]}
           style={{ width: '100%', height: '100%', display: 'block' }}
@@ -77,14 +79,17 @@ export default function ThreeDSimulator() {
                 modelPath={model.modelPath}
                 index={index}
                 position={model.position}
-                rotation={model.rotation}  
+                rotation={model.rotation}
                 status={model.status}
                 faultInfo={model.faultInfo}
+                onMarkerClick={(open?: boolean) => setDialogOpen(open)}
+                setModelPath={(modelPath?: string) => setModelPath(modelPath)}
               />
             )
           })}
         </Canvas>
       </Suspense>
+      <ModelDialog open={dialogOpen} onClose={() => setDialogOpen(false)} modelPath={modelPath} />
     </div>
   )
 }

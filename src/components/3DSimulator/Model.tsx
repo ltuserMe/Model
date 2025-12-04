@@ -17,6 +17,7 @@ import { useInteraction } from './Scene'
 import { useViewModeStore, useToolStore } from '@/stores'
 import { Html } from '@react-three/drei'
 import { FaultMarker } from './FaultMarker'
+import { ModelDialog } from './ModelDialog'
 
 interface ModelProps {
   /** 模型文件路径（Blob URL 或文件路径） */
@@ -37,6 +38,8 @@ interface ModelProps {
     faultSeverity: string
     faultPriority: string
   }
+  onMarkerClick?: (open?: boolean) => void
+  setModelPath?: (modelPath?: string) => void
 }
 
 /**
@@ -48,9 +51,16 @@ interface ModelProps {
  * - 自动位置偏移避免重叠
  * - 组件卸载时自动清理资源
  */
-export function Model({ modelPath, index, position, rotation, status, faultInfo }: ModelProps) {
-  console.log('🚀 ~ Model 组件渲染，modelPath:', modelPath, 'index:', index)
-
+export function Model({
+  modelPath,
+  index,
+  position,
+  rotation,
+  status,
+  faultInfo,
+  onMarkerClick,
+  setModelPath,
+}: ModelProps) {
   // 获取视图模式
   const viewMode = useViewModeStore(state => state.viewMode)
 
@@ -111,6 +121,12 @@ export function Model({ modelPath, index, position, rotation, status, faultInfo 
   const { dragProps } = useDragModel({
     modelRef: meshRef,
     enabled: isPanMode,
+    bounds: {
+      minX: -10,
+      maxX: 10,
+      minZ: -10,
+      maxZ: 10,
+    },
     onDragStart: () => {
       // 立即禁用 OrbitControls（同步操作）
       if (controlsRef.current) {
@@ -155,25 +171,6 @@ export function Model({ modelPath, index, position, rotation, status, faultInfo 
       markerRadius: radius,
     }
   }, [clonedScene])
-  //呼吸灯效果
-  // const faultMarkerRef = useRef<Mesh>(null)
-
-  // useFrame(state => {
-  //   if (!faultMarkerRef.current) return
-
-  //   const t = state.clock.getElapsedTime()
-  //   const wave = (Math.sin(t * 3) + 1) / 2 // 0 ~ 1
-
-  //   const mat = faultMarkerRef.current.material as MeshStandardMaterial
-  //   if (mat) {
-  //     mat.emissiveIntensity = 0.8 + wave * 1.2
-  //   }
-
-  //   const baseScale = 1
-  //   const scaleAmp = 0.1 // 放大/缩小 30%
-  //   const s = baseScale + scaleAmp * (wave - 0.5) * 2 // 在 0.7 ~ 1.3 之间
-  //   faultMarkerRef.current.scale.set(s, s, s)
-  // })
 
   // 组件卸载时清理资源
   useEffect(() => {
@@ -207,14 +204,22 @@ export function Model({ modelPath, index, position, rotation, status, faultInfo 
   if (!clonedScene) return null
 
   return (
-    <group ref={meshRef} {...(dragProps as any)}>
-      <primitive object={clonedScene} />
-      <FaultMarker
-        position={headOffset}
-        radius={markerRadius}
-        status={status}
-        faultInfo={faultInfo}
-      />
-    </group>
+    <>
+      <group ref={meshRef} {...(dragProps as any)}>
+        <primitive object={clonedScene} />
+        <FaultMarker
+          position={headOffset}
+          radius={markerRadius}
+          status={status}
+          faultInfo={faultInfo}
+          modelPath={modelPath}
+          onMarkerClick={modelPath => {
+            
+            setModelPath?.(modelPath)
+            onMarkerClick?.(true)
+          }}
+        />
+      </group>
+    </>
   )
 }

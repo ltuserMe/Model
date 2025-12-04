@@ -11,6 +11,12 @@ interface UseDragModelOptions {
   onDragStart?: () => void
   /** 拖拽结束 */
   onDragEnd?: () => void
+  bounds?: {
+    minX?: number
+    maxX?: number
+    minZ?: number
+    maxZ?: number
+  }
 }
 
 /**
@@ -22,6 +28,7 @@ export function useDragModel({
   enabled = true,
   onDragStart,
   onDragEnd,
+  bounds,
 }: UseDragModelOptions) {
   const { raycaster, camera, gl } = useThree()
   const [isDragging, setIsDragging] = useState(false)
@@ -48,6 +55,7 @@ export function useDragModel({
       // 计算鼠标在拖拽平面上的位置
       const x = (event.clientX / gl.domElement.clientWidth) * 2 - 1
       const y = 1 - (event.clientY / gl.domElement.clientHeight) * 2
+
       raycaster.setFromCamera(new Vector2(x, y), camera)
 
       const intersection = new Vector3()
@@ -56,6 +64,20 @@ export function useDragModel({
       if (intersection) {
         const offset = intersection.sub(dragStartPosRef.current)
         modelRef.current.position.copy(dragStartModelPosRef.current).add(offset)
+      }
+      if (intersection) {
+        const offset = intersection.sub(dragStartPosRef.current)
+        const newPos = dragStartModelPosRef.current.clone().add(offset)
+
+        // 限制在边界内
+        if (bounds) {
+          if (bounds.minX !== undefined) newPos.x = Math.max(newPos.x, bounds.minX)
+          if (bounds.maxX !== undefined) newPos.x = Math.min(newPos.x, bounds.maxX)
+          if (bounds.minZ !== undefined) newPos.z = Math.max(newPos.z, bounds.minZ)
+          if (bounds.maxZ !== undefined) newPos.z = Math.min(newPos.z, bounds.maxZ)
+        }
+
+        modelRef.current.position.copy(newPos)
       }
     }
 
