@@ -47,9 +47,9 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
 
   const timeRef = useRef(0)
   const statusColor = {
-    error: '#ff4d4f',
-    warning: '#faad14',
-    success: '#52c41a',
+    error: 'red',
+    warning: 'orange',
+    success: 'green',
   }
   const statusText = {
     error: '故障告警',
@@ -63,7 +63,7 @@ export const FaultMarker: React.FC<FaultMarkerProps> = ({
     timeRef.current += delta * 1.2 // 这里的 1.2 控制整体速度
 
     const t = timeRef.current
-    const wave = (Math.sin(t * 1) + 1) / 2 // 0~1，频率 4 可自行调整
+    const wave = (Math.sin(t * 2) + 1) / 2 // 0~1，频率 4 可自行调整
 
     const mat = markerRef.current.material as MeshStandardMaterial
     if (mat) {

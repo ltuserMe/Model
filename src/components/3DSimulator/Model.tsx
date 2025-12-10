@@ -1,6 +1,4 @@
-import React, { useMemo, useEffect, useRef, useState } from 'react'
-
-import { useFrame } from '@react-three/fiber'
+import React, { useMemo, useEffect } from 'react'
 import { useGLTF } from '@react-three/drei'
 import {
   type Object3D,
@@ -8,16 +6,10 @@ import {
   BufferGeometry,
   Box3,
   Vector3,
-  Mesh,
-  MeshStandardMaterial,
 } from 'three'
 import { useModelAutoCenter } from '@/hooks/useModelAutoCenter'
-import { useDragModel } from '@/hooks/useDragModel'
-import { useInteraction } from './Scene'
-import { useViewModeStore, useToolStore } from '@/stores'
-import { Html } from '@react-three/drei'
+import { useViewModeStore } from '@/stores'
 import { FaultMarker } from './FaultMarker'
-import { ModelDialog } from './ModelDialog'
 
 interface ModelProps {
   /** 模型文件路径（Blob URL 或文件路径） */
@@ -53,7 +45,7 @@ interface ModelProps {
  */
 export function Model({
   modelPath,
-  index,
+  index: _index,
   position,
   rotation,
   status,
@@ -98,11 +90,10 @@ export function Model({
     })
   }, [clonedScene, viewMode])
 
-  //  设定模型位置。如果没有初始位置，则计算初始位置偏移，避免模型重叠
+  // 使用传入的 position（已在父组件中计算好网格布局）
   const positionOffset = useMemo<[number, number, number]>(() => {
-    if (position) return position
-    return [index * 3, 0, 0]
-  }, [index, position])
+    return position || [0, 0, 0]
+  }, [position])
 
   const meshRef = useModelAutoCenter({
     model: clonedScene,
@@ -112,39 +103,6 @@ export function Model({
   })
   // console.log("🚀 ~ Model ~ rotation:", rotation)
 
-  // 交互状态管理
-  const { setIsDragging, controlsRef } = useInteraction()
-
-  // 获取当前工具状态，只有平移模式才允许拖拽
-  const isPanMode = useToolStore(state => state.isPanMode())
-
-  const { dragProps } = useDragModel({
-    modelRef: meshRef,
-    enabled: isPanMode,
-    bounds: {
-      minX: -10,
-      maxX: 10,
-      minZ: -10,
-      maxZ: 10,
-    },
-    onDragStart: () => {
-      // 立即禁用 OrbitControls（同步操作）
-      if (controlsRef.current) {
-        controlsRef.current.enabled = false
-      }
-      // 然后更新状态（异步操作，用于 UI 反馈）
-      setIsDragging(true)
-      document.body.style.cursor = 'grabbing'
-    },
-    onDragEnd: () => {
-      // 恢复状态和 OrbitControls
-      setIsDragging(false)
-      if (controlsRef.current) {
-        controlsRef.current.enabled = true
-      }
-      document.body.style.cursor = 'default'
-    },
-  })
   // 顶部偏移 & 标记半径，基于模型实际尺寸计算
   const { headOffset, markerRadius } = useMemo(() => {
     if (!clonedScene) {
@@ -205,8 +163,11 @@ export function Model({
 
   return (
     <>
-      <group ref={meshRef} {...(dragProps as any)}>
-        <primitive object={clonedScene} />
+      <group ref={meshRef}>
+        <primitive object={clonedScene as any} />
+        <mesh position={[0, 2, 0]}>
+       
+      </mesh>
         <FaultMarker
           position={headOffset}
           radius={markerRadius}

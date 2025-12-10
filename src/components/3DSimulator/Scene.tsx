@@ -1,52 +1,48 @@
-import { createContext, useContext, useState, useRef } from 'react'
-import { Environment, OrbitControls } from '@react-three/drei'
+import { useRef } from 'react'
+import { OrbitControls, useTexture } from '@react-three/drei'
 import { useLightStore } from '@/stores'
 import { useCanvasResize } from '@/hooks/useCanvasResize'
 
-interface InteractionContextType {
-  isDragging: boolean
-  setIsDragging: (v: boolean) => void
-  controlsRef: React.RefObject<any>
-}
-
-const InteractionContext = createContext<InteractionContextType>({
-  isDragging: false,
-  setIsDragging: () => {},
-  controlsRef: { current: null },
-})
-
-export function useInteraction() {
-  return useContext(InteractionContext)
-}
-
 export function Scene() {
-  const [isDragging, setIsDragging] = useState(false)
   const controlsRef = useRef<any>(null)
   const isUpdatingRef = useRef(false) // 防止 onChange 递归的标志位
   const lightConfig = useLightStore(state => state.lightConfig)
-  console.log('🚀 ~ lightConfig:', lightConfig)
+  // console.log('🚀 ~ lightConfig:', lightConfig)
 
   // 监听 Canvas 尺寸变化，在 CSS 过渡期间平滑处理
   useCanvasResize(controlsRef)
 
   return (
-    <InteractionContext.Provider value={{ isDragging, setIsDragging, controlsRef }}>
+    <>
       {/* 地面：长50、宽30的长方形 */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <planeGeometry args={[80, 40]} />
-        <meshStandardMaterial color="#808080" />
-      </mesh>
-      <color attach="background" args={['#1a1a1a']} />
-
-      <ambientLight intensity={lightConfig.ambientIntensity} />
+      {/* <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}> */}
+        {/* <planeGeometry args={[80, 40]} />
+        <meshStandardMaterial
+          color="#27272A"
+          roughness={0.8}
+          metalness={0.2}
+          // map={useTexture('/textures/floor.jpg').map}
+        /> */}
+      {/* </mesh> */}
+      <color attach="background" args={['#0F172A']} />
+      {/* 环境光 */}
+      <ambientLight intensity={0.3} color="#FFFFFF" />
+      {/* 定向光 */}
       <directionalLight
-        position={lightConfig.directionalPosition}
-        intensity={lightConfig.directionalIntensity}
+        /* 定向光位置 */
+        position={[10, 15, 5]}
+        /* 定向光强度 */
+        intensity={1.2}
+        /* 定向光投射阴影 */
+        castShadow
+        /* 定向光阴影贴图大小 */
+        shadow-mapSize={[2048, 2048]}
       />
       {/* <Environment preset="warehouse" /> */}
+      {/* <Environment preset="warehouse" intensity={0.5} /> */}
       <OrbitControls
         ref={controlsRef}
-        enabled={!isDragging}
+        target={[0, 0, 0]}   // 关键：旋转中心指向模型重心
         enableDamping
         dampingFactor={0.05}
         // 1. 俯仰角限制：-10°（微俯视）到 60°（俯视+微仰视），避免钻地/翻背
@@ -80,6 +76,6 @@ export function Scene() {
         }}
       />
       {/* <Environment preset="city" /> */}
-    </InteractionContext.Provider>
+    </>
   )
 }
