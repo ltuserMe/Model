@@ -9,6 +9,7 @@ import LoadingAnimation from '@/components/LoadingAnimation'
 import { ModelDialog } from './ModelDialog'
 import { calculateGridPosition } from '@/utils/calculateGridPosition'
 import { SceneModel } from './SceneModel'
+import { SceneGroundProvider } from '@/contexts/SceneGroundContext'
 
 export default function ThreeDSimulator() {
   // 分别订阅，避免返回新对象导致不必要的重渲染
@@ -72,11 +73,11 @@ export default function ThreeDSimulator() {
       )}
 
       <Suspense fallback={<LoadingAnimation text="加载模型中..." size="medium" variant="ring" />}>
-      
-        <Canvas
+        <SceneGroundProvider>
+          <Canvas
           shadows
           // 初始化相机位置
-          camera={{ position: [0, 40, 0], fov: 75 }}
+          camera={{ fov: 75 }}
           // 初始化渲染器
           gl={{
             antialias: true,
@@ -88,25 +89,28 @@ export default function ThreeDSimulator() {
           resize={{ debounce: 0, scroll: false }}
           
         >
-         <SceneModel url="/sence2.glb" />
+          {/* 车间场景作为父容器，嵌套机器人模型 */}
+          <SceneModel url="/sence2.glb">
+            {/* 机器人模型渲染到车间内部，position 是相对于车间的坐标 */}
+            {models.map((model, index) => {
+              return (
+                <Model
+                  key={model.id}
+                  modelPath={model.modelPath}
+                  index={index}
+                  position={modelPositions[index]}
+                  rotation={model.rotation}
+                  status={model.status}
+                  faultInfo={model.faultInfo}
+                  onMarkerClick={(open?: boolean) => setDialogOpen(open)}
+                  setModelPath={(modelPath?: string) => setModelPath(modelPath)}
+                />
+              )
+            })}
+          </SceneModel>
           <Scene />
-          {/* 渲染所有模型，每个模型都有独立的 useGLTF 实例和位置偏移 */}
-          {models.map((model, index) => {
-            return (
-              <Model
-                key={model.id}
-                modelPath={model.modelPath}
-                index={index}
-                position={modelPositions[index]}
-                rotation={model.rotation}
-                status={model.status}
-                faultInfo={model.faultInfo}
-                onMarkerClick={(open?: boolean) => setDialogOpen(open)}
-                setModelPath={(modelPath?: string) => setModelPath(modelPath)}
-              />
-            )
-          })}
         </Canvas>
+        </SceneGroundProvider>
       </Suspense>
       <ModelDialog open={dialogOpen} onClose={() => setDialogOpen(false)} modelPath={modelPath} />
     </div>

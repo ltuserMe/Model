@@ -40,6 +40,7 @@ export function normalizeModelToCenter({
     camera.position.set(scaled * 0.8, scaled * 0.6, scaled * 0.8)
     camera.lookAt(0, 0, 0)
     camera.updateProjectionMatrix()
+
   }
   return { center, size, maxDim }
 }

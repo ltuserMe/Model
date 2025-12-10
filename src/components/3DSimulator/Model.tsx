@@ -67,7 +67,7 @@ export function Model({
     // 克隆整个场景，包括所有子对象
     const cloned = gltf.scene.clone()
     //缩放模型
-    cloned.scale.set(0.008, 0.006, 0.005) // 在这里缩放
+    cloned.scale.set(0.005, 0.005, 0.005) // 在这里缩放
     return cloned
   }, [gltf.scene])
   // 根据视图模式设置材质的 wireframe 属性
