@@ -72,10 +72,11 @@ export default function ThreeDSimulator() {
       )}
 
       <Suspense fallback={<LoadingAnimation text="加载模型中..." size="medium" variant="ring" />}>
+      
         <Canvas
           shadows
           // 初始化相机位置
-          camera={{ position: [-75, 40, 0], fov: 75 }}
+          camera={{ position: [0, 40, 0], fov: 75 }}
           // 初始化渲染器
           gl={{
             antialias: true,
@@ -87,7 +88,7 @@ export default function ThreeDSimulator() {
           resize={{ debounce: 0, scroll: false }}
           
         >
-          <SceneModel url="/sence.glb" />
+         <SceneModel url="/sence2.glb" />
           <Scene />
           {/* 渲染所有模型，每个模型都有独立的 useGLTF 实例和位置偏移 */}
           {models.map((model, index) => {
