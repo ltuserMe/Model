@@ -1,12 +1,6 @@
 import React, { useMemo, useEffect } from 'react'
 import { useGLTF } from '@react-three/drei'
-import {
-  type Object3D,
-  Material,
-  BufferGeometry,
-  Box3,
-  Vector3,
-} from 'three'
+import { type Object3D, Material, BufferGeometry, Box3, Vector3 } from 'three'
 import { useModelAutoCenter } from '@/hooks/useModelAutoCenter'
 import { useViewModeStore } from '@/stores'
 import { FaultMarker } from './FaultMarker'
@@ -165,9 +159,7 @@ export function Model({
     <>
       <group ref={meshRef}>
         <primitive object={clonedScene as any} />
-        <mesh position={[0, 2, 0]}>
-       
-      </mesh>
+        <mesh position={[0, 2, 0]}></mesh>
         <FaultMarker
           position={headOffset}
           radius={markerRadius}
@@ -175,7 +167,6 @@ export function Model({
           faultInfo={faultInfo}
           modelPath={modelPath}
           onMarkerClick={modelPath => {
-            
             setModelPath?.(modelPath)
             onMarkerClick?.(true)
           }}

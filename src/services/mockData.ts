@@ -12,7 +12,7 @@ const mockModels: ModelInfo[] = [
     description: '这是一个本地测试3D模型，用于演示模型加载功能',
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
-    position:[-4.5, -1, -7.8],
+    position:[-4.5, -1, -7.6],
     rotation: [0, Math.PI, 0],
     status: 'error',
     faultInfo: {
@@ -34,7 +34,7 @@ const mockModels: ModelInfo[] = [
     description: 'Poimandres 3D模型示例',
     createdAt: '2024-01-02T00:00:00Z',
     updatedAt: '2024-01-02T00:00:00Z',
-    position:[3, -1, -7.8],
+    position:[3, -1, -7.6],
     rotation: [0, Math.PI, 0], 
   },
   {
@@ -45,7 +45,7 @@ const mockModels: ModelInfo[] = [
     description: '另一个测试模型实例',
     createdAt: '2024-01-03T00:00:00Z',
     updatedAt: '2024-01-03T00:00:00Z',
-    position:[-4.5, -1, 7.8],
+    position:[-4.5, -1, 13.8],
     rotation: [0, Math.PI, 0], 
   },
   // {
